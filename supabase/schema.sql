@@ -96,3 +96,68 @@ $$;
 revoke execute on function public.use_credit() from public, anon;
 grant execute on function public.use_credit() to authenticated;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+-- =====================================================================
+-- ניהול (נוסף ב-7.12.2026): מנהלים והגדרות האפליקציה
+-- =====================================================================
+
+-- מנהלים: מי שמופיע כאן נכנס למסך הניהול (/admin). אין חוקי RLS לקריאה או לכתיבה,
+-- כך שרק השרת (עם המפתח הסודי) רואה ומשנה את הטבלה. משתמש רגיל לא יכול להוסיף את עצמו.
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.admins enable row level security;
+-- כל משתמש יכול רק לבדוק אם הוא עצמו מנהל (כדי להציג לו את הקישור למסך הניהול)
+drop policy if exists "admins: read own" on public.admins;
+create policy "admins: read own" on public.admins
+  for select to authenticated using (user_id = (select auth.uid()));
+
+-- הגדרות האפליקציה, שהמנהל משנה ממסך הניהול. כולם יכולים לקרוא (האפליקציה צריכה אותן
+-- עוד לפני התחברות), ורק השרת יכול לשנות.
+create table if not exists public.app_settings (
+  key text primary key,
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_settings enable row level security;
+drop policy if exists "app_settings: read all" on public.app_settings;
+create policy "app_settings: read all" on public.app_settings
+  for select to anon, authenticated using (true);
+
+insert into public.app_settings (key, value) values
+  ('member_credits', '20'),   -- יצירות למשתמש חדש שנרשם
+  ('guest_credits', '3'),     -- יצירות לאורח
+  ('signup_open', 'true'),    -- האם אפשר להירשם
+  ('announcement', '""')      -- הודעה שמוצגת לכולם במסך הבית (ריק = בלי הודעה)
+on conflict (key) do nothing;
+
+-- משתמש חדש מקבל את מספר היצירות שנקבע בהגדרות
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  insert into public.accounts (user_id, credits) values (
+    new.id,
+    greatest(0, coalesce((select (value #>> '{}')::int from public.app_settings where key = 'member_credits'), 20))
+  );
+  insert into public.profiles (user_id, name)
+  values (
+    new.id,
+    left(coalesce(nullif(trim(new.raw_user_meta_data ->> 'name'), ''), split_part(new.email, '@', 1)), 80)
+  );
+  return new;
+end;
+$$;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+-- ---------- הפיכת משתמש למנהל ----------
+-- מריצים פעם אחת, אחרי שנרשמתם לאפליקציה, עם האימייל שלכם במקום your@email.com:
+--
+--   insert into public.admins (user_id)
+--   select id from auth.users where email = 'your@email.com'
+--   on conflict do nothing;
+--
+-- אחר כך אפשר להוסיף ולהסיר מנהלים ממסך הניהול עצמו.

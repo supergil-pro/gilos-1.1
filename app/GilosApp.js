@@ -456,6 +456,10 @@ const langStore = {
 /* ---------- האפליקציה ---------- */
 export default function GilosApp() {
   const [S, setS] = useState(INITIAL);
+  // הגדרות שהמנהל קובע במסך הניהול (טבלת app_settings). עד שהן נטענות: ברירות המחדל
+  const [appCfg, setAppCfg] = useState({ guest_credits: GUEST_CREDITS, signup_open: true, announcement: "" });
+  const [adminUid, setAdminUid] = useState(null);
+  const isAdmin = !!S.uid && adminUid === S.uid;
   const lang = useSyncExternalStore(langStore.subscribe, langStore.get, () => "he");
   const changeLang = langStore.set;
   const [toastMsg, setToastMsg] = useState("");
@@ -494,7 +498,7 @@ export default function GilosApp() {
 
   const name = S.user || t("אורח", "Guest");
   const caps = CAPS[lang];
-  const enterGuest = () => set({ user: null, uid: null, credits: GUEST_CREDITS, maxCredits: GUEST_CREDITS, profiles: [{ id: 1, name: null }], pid: 1, screen: "home" });
+  const enterGuest = () => set({ user: null, uid: null, credits: guestCredits, maxCredits: guestCredits, profiles: [{ id: 1, name: null }], pid: 1, screen: "home" });
 
   /* ---------- Supabase: טעינה ושמירה ---------- */
   // טוען את החשבון והפרופילים של המשתמש המחובר, ופותח את הפרופיל הפעיל במכשיר הזה
@@ -521,6 +525,19 @@ export default function GilosApp() {
       profiles, pid: active.id, pass: "", busy: false, authNote: "", quizFrom: "auth", screen,
     });
   };
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.from("app_settings").select("key, value").then(({ data }) => {
+      if (data?.length) setAppCfg((c) => ({ ...c, ...Object.fromEntries(data.map((r) => [r.key, r.value])) }));
+    });
+  }, []);
+  // מנהל רואה בהגדרות קישור למסך הניהול
+  useEffect(() => {
+    if (!supabase || !S.uid) return;
+    supabase.from("admins").select("user_id").eq("user_id", S.uid).maybeSingle().then(({ data }) => setAdminUid(data ? data.user_id : null));
+  }, [S.uid]);
+  const guestCredits = Number.isInteger(appCfg.guest_credits) ? appCfg.guest_credits : GUEST_CREDITS;
 
   // התחברות קיימת (גם אחרי לחיצה על קישור האישור באימייל)
   useEffect(() => {
@@ -632,13 +649,22 @@ export default function GilosApp() {
       return set({ user, pass: "", credits: MEMBER_CREDITS, maxCredits: MEMBER_CREDITS, qi: 0, profiles: [{ id: 1, name: user }], pid: 1, quizFrom: "auth", screen: reg ? "quiz" : "home" });
     }
 
+    if (reg && appCfg.signup_open === false) return toast(t("ההרשמה סגורה כרגע. נסו שוב בהמשך.", "Sign-up is closed right now. Please try again later."));
     set({ busy: true, authNote: "" });
     if (reg) {
       const { data, error } = await supabase.auth.signUp({ email: mail, password: S.pass, options: { data: { name: nm }, emailRedirectTo: window.location.origin } });
       if (error) {
         set({ busy: false });
-        return toast(error.code === "weak_password" ? t("הסיסמה חלשה מדי — נסו סיסמה ארוכה ומגוונת יותר", "Password is too weak — try a longer, more varied one")
-          : error.status === 429 ? t("יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.", "Too many attempts. Try again in a few minutes.")
+        // הסיבה המדויקת נשמרת בקונסול, כדי שאפשר לברר תקלות
+        console.warn("signUp failed:", error.status, error.code, error.message);
+        const c = error.code || "";
+        return toast(c === "weak_password" ? t("הסיסמה חלשה מדי — נסו סיסמה ארוכה ומגוונת יותר", "Password is too weak — try a longer, more varied one")
+          : c === "user_already_exists" || c === "email_exists" ? t("כבר יש חשבון עם האימייל הזה. נסו להתחבר.", "An account with this email already exists. Try logging in.")
+          : c === "email_address_invalid" ? t("לא ניתן להירשם עם כתובת האימייל הזו. נסו כתובת אחרת.", "This email address can't be used. Try another one.")
+          // שליחת האימיילים המובנית של Supabase שולחת רק לחברי הצוות של הפרויקט, עד שמחברים שירות שליחה (SMTP)
+          : c === "email_address_not_authorized" || /sending.*email/i.test(error.message || "") ?t("ההרשמה עם אימיילים חיצוניים עוד לא פתוחה. נסו שוב בקרוב.", "Sign-up with outside emails isn't open yet. Please try again soon.")
+          : c === "over_email_send_rate_limit" || error.status === 429 ? t("יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.", "Too many attempts. Try again in a few minutes.")
+          : c === "signup_disabled" ? t("ההרשמה סגורה כרגע.", "Sign-up is closed right now.")
           : t("ההרשמה נכשלה. בדקו את הפרטים ונסו שוב.", "Sign-up failed. Check your details and try again."));
       }
       // כשנדרש אישור אימייל, אין עדיין התחברות: מחכים שהמשתמש ילחץ על הקישור
@@ -1205,7 +1231,7 @@ export default function GilosApp() {
         <div className="col" style={{ width: "100%", gap: 12 }}>
           <button className="btn btn-primary" onClick={() => openAuth("register")}>{t("הרשמה", "Sign up")}</button>
           <button className="btn btn-outline" onClick={() => openAuth("login")}>{t("התחברות למנויים", "Log in for subscribers")}</button>
-          <button className="ghost" onClick={enterGuest}>{t(`ניסיון כאורח · ${GUEST_CREDITS} יצירות חינם`, `Try as guest · ${GUEST_CREDITS} free creations`)}</button>
+          <button className="ghost" onClick={enterGuest}>{t(`ניסיון כאורח · ${guestCredits} יצירות חינם`, `Try as guest · ${guestCredits} free creations`)}</button>
         </div>
       </section>
     ),
@@ -1340,6 +1366,7 @@ export default function GilosApp() {
           <div><span className="muted" style={{ fontSize: 13.5 }}>{t("שלום,", "Hello,")}</span><div style={{ fontSize: 21, fontWeight: 700 }}>{name}</div></div>
           <Logo size={18} spacing={3} />
         </div>
+        {appCfg.announcement && <div className="announce" dir="auto" role="note">📣 {appCfg.announcement}</div>}
         <div className="card stack" style={{ gap: 8 }}>
           <div className="row" style={{ fontSize: 13 }}>
             <span>{t("נשארו", "")} <b>{S.credits}</b> {t(`מתוך ${S.maxCredits} יצירות`, `of ${S.maxCredits} creations left`)}</span>
@@ -1936,6 +1963,7 @@ export default function GilosApp() {
           <div className="grid7">{DAYS[lang].map((d, i) => (<button key={i} className={cx("chip small", S.fixed.includes(i) && "on")} style={{ "--c": "var(--green)", minHeight: 38, padding: 0 }} onClick={() => set({ fixed: toggle(S.fixed, i) })}>{d}</button>))}</div>
           <div className="card stack" style={{ gap: 12, marginTop: 6 }}>
             <button className="setrow" onClick={openProfiles}><span>{t("הפרופילים שלי", "My profiles")} · {S.profiles.length}</span><span className="muted">{chev}</span></button>
+            {isAdmin && <a className="setrow" href="/admin" style={{ textDecoration: "none", color: "var(--yellow)" }}><span>🛠 {t("מסך ניהול", "Admin")}</span><span className="muted">{chev}</span></a>}
             <button className="setrow" onClick={() => go("about")}><span>{t("אודות ותמיכה", "About and support")}</span><span className="muted">{chev}</span></button>
             {S.user && <button className={cx("setrow", S.confirmDelete && "danger")} disabled={S.busy} onClick={deleteAccount}><span>{S.confirmDelete ? t("לחצו שוב לאישור מחיקה סופית", "Tap again to confirm permanent deletion") : t("מחיקת החשבון", "Delete account")}</span><span className="muted">{chev}</span></button>}
             <button className="setrow danger" onClick={logout}>{S.user ? t("התנתקות", "Log out") : t("יציאה ממצב אורח", "Exit guest mode")}</button>
