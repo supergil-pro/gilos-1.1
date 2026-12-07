@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
-import VideoEditor, { autoTranscribe, CaptionOverlay } from "./VideoEditor";
+import VideoEditor, { autoTranscribe, bakeVersion, CaptionOverlay } from "./VideoEditor";
 
 /* ---------- נתונים קבועים ---------- */
 const SUPPORT_EMAIL = "postenter@gmail.com";
@@ -461,6 +461,7 @@ export default function GilosApp() {
   const [toastMsg, setToastMsg] = useState("");
   const [toastOn, setToastOn] = useState(false);
   const toastTimer = useRef(null);
+  const bakeCancel = useRef(false); // ביטול צריבה בזמן פרסום
 
   const en = lang === "en";
   const t = (he, english) => (en ? english : he); // טקסט של מסך
@@ -1103,14 +1104,26 @@ export default function GilosApp() {
     const vid = v.baked ? v.srcVid : v.vid, img = v.baked ? v.srcImg : v.img;
     return vid ? { src: vid, kind: "video" } : img ? { src: img, kind: "image" } : null;
   };
-  const finishEdit = (v, { url, cfg }) => {
-    updateVersion(v.id, (x) => ({
-      ...x, baked: true,
-      srcVid: x.baked ? x.srcVid : x.vid || null, srcImg: x.baked ? x.srcImg : x.img || null, srcFx: x.baked ? x.srcFx : x.fx || {},
-      vid: url, img: null, edit: cfg, rev: (x.rev || 1) + 1,
-      // הכיתוב, הלוגו והאפקט כבר צרובים בקובץ, אז לא מציירים אותם שוב מעליו
-      fx: { look: "baked", lookName: ["ערוך", "Edited"], logo: false, subs: false },
-    }));
+  // מה שחלון העריכה מקבל, וגם הצריבה האוטומטית בפרסום: אותו אפקט, לוגו, כתוביות ומוזיקה
+  const editProps = (v) => {
+    const fx = (v.baked ? v.srcFx : v.fx) || {};
+    return {
+      source: editSource(v), fx, filter: fxFilter(fx),
+      logo: logoImg ? { src: logoImg, color: logoColor } : null, logoCfg: lc,
+      defaults: { caps: fx.subs ?? S.subs, bigCaps: !!fx.bigSubs, logo: fx.logo ?? S.watermark, capText: "", auto: capsFor(v)?.status === "done" ? capsFor(v) : null },
+      music: S.sound === "lib" && track?.url ? { url: track.url, title: track.title } : null,
+    };
+  };
+  // הגרסה עוברת לקובץ הצרוב. המקור נשמר, כדי שחלון העריכה תמיד יתחיל ממנו
+  const bakedVersion = (x, file, cfg) => ({
+    ...x, baked: true,
+    srcVid: x.baked ? x.srcVid : x.vid || null, srcImg: x.baked ? x.srcImg : x.img || null, srcFx: x.baked ? x.srcFx : x.fx || {},
+    vid: file.ext === "jpg" ? null : file.url, img: file.ext === "jpg" ? file.url : null, file, edit: cfg || x.edit, rev: (x.rev || 1) + 1,
+    // הכיתוב, הלוגו והאפקט כבר צרובים בקובץ, אז לא מציירים אותם שוב מעליו
+    fx: { look: "baked", lookName: ["ערוך", "Edited"], logo: false, subs: false },
+  });
+  const finishEdit = (v, { url, cfg, file }) => {
+    updateVersion(v.id, (x) => bakedVersion(x, file || { url, ext: "webm", type: "video/webm" }, cfg));
     set({ screen: "vpreview" });
     toast(t("הגרסה עודכנה לסרטון הערוך", "The version now uses your edited video"));
   };
@@ -1129,10 +1142,48 @@ export default function GilosApp() {
   };
 
   // TODO(שלב 5 + 7): להחליף בפרסום ותזמון אמיתיים דרך ה-API של מטא
-  const publish = () => {
-    const v = S.chosen, now = S.when === "now", at = S.when === "best" ? BEST_SLOT : S.slot;
+  // לפני הפרסום: גרסה שעוד לא הופקה נצרבת לקובץ אחד (אפקט, לוגו, כתוביות ומוזיקה בפנים),
+  // כי הרשתות מקבלות קובץ ולא את השכבות של התצוגה המקדימה
+  const publish = async () => {
+    let v = S.chosen;
+    if (!v || S.bake) return;
+    const props = editProps(v);
+    if (!v.baked && props.source) {
+      // את מנוע הסאונד פותחים ישירות מהלחיצה, לפני כל המתנה
+      const audioCtx = props.source.kind === "video" ? new (window.AudioContext || window.webkitAudioContext)() : null;
+      audioCtx?.resume().catch(() => {});
+      bakeCancel.current = false;
+      let left = false;
+      const onHide = () => { if (document.hidden) { left = true; bakeCancel.current = true; } };
+      document.addEventListener("visibilitychange", onHide);
+      set({ bake: { p: 0 } });
+      let res = null;
+      try {
+        res = await bakeVersion({
+          ...props, audioCtx, ratio: S.format === "פוסט" ? "4:5" : "9:16",
+          onProgress: (p) => set((s) => (s.bake && Math.abs(s.bake.p - p) > 0.01 ? { bake: { p } } : {})),
+          cancelled: () => bakeCancel.current,
+        });
+      } catch (e) {
+        toast(e?.message === "unsupported"
+          ? t("הדפדפן הזה לא יכול להפיק וידאו. נסו בכרום מעודכן.", "This browser can't export video. Try an up-to-date Chrome.")
+          : t("הצריבה לקובץ נכשלה. נסו שוב, או קצרו את הסרטון בחלון העריכה.", "Making the file failed. Try again, or shorten the video in the editor."));
+      } finally {
+        document.removeEventListener("visibilitychange", onHide);
+        audioCtx?.close().catch(() => {});
+        set({ bake: null });
+      }
+      if (!res) {
+        if (left) toast(t("ההפקה נעצרה כי יצאתם מהאפליקציה. השאירו את המסך פתוח עד הסוף.", "Export stopped because you left the app. Keep the screen open until it ends."));
+        return;
+      }
+      if (res.musicFailed) toast(t("הקובץ מוכן, אבל בלי המוזיקה: השיר הזה לא זמין להפקה בדפדפן.", "The file is ready, but without music: this track can't be processed in the browser."));
+      v = bakedVersion(v, { url: res.url, ext: res.ext, type: res.type });
+      updateVersion(v.id, () => v);
+    }
+    const now = S.when === "now", at = S.when === "best" ? BEST_SLOT : S.slot;
     set((s) => ({
-      done: { now, at, format: s.format, nets: s.nets, rep: s.repeat && !now },
+      done: { now, at, format: s.format, nets: s.nets, rep: s.repeat && !now, file: v.file || null, name: v.id },
       queue: now ? s.queue : [{ id: v.id, text: s.caption.trim() || v.name, nets: s.nets, at, g: v.g, rep: s.repeat }, ...s.queue],
       versions: s.versions.filter((x) => x.id !== v.id),
       saved: s.saved.filter((x) => x.id !== v.id),
@@ -1592,14 +1643,11 @@ export default function GilosApp() {
     editor: () => {
       const v = findVersion(S.pv);
       if (!v) return <section className="screen">{top(t("חלון עריכה", "Editor"), "versions")}<div className="empty">{t("הגרסה לא נמצאה.", "Version not found.")}</div></section>;
-      const fx = (v.baked ? v.srcFx : v.fx) || {};
+      const { fx, ...p } = editProps(v);
       return (
-        <VideoEditor key={v.id} t={t} version={v} source={editSource(v)} Switch={Switch} toast={toast}
+        <VideoEditor key={v.id} t={t} version={v} {...p} Switch={Switch} toast={toast}
           header={top(t("חלון עריכה", "Editor"), "vpreview")}
-          filter={fxFilter(fx)} effectName={fx.lookName ? t(fx.lookName[0], fx.lookName[1]) : ""}
-          logo={logoImg ? { src: logoImg, color: logoColor } : null} logoCfg={lc}
-          defaults={{ caps: fx.subs ?? S.subs, bigCaps: !!fx.bigSubs, logo: fx.logo ?? S.watermark, capText: "", auto: capsFor(v)?.status === "done" ? capsFor(v) : null }}
-          music={S.sound === "lib" && track?.url ? { url: track.url, title: track.title } : null}
+          effectName={fx.lookName ? t(fx.lookName[0], fx.lookName[1]) : ""}
           saved={v.edit} onDone={(res) => finishEdit(v, res)} />
       );
     },
@@ -1745,12 +1793,21 @@ export default function GilosApp() {
           {S.when === "later" && (<div className="grid3">{SLOTS.map((s) => (<button key={s} className={cx("chip small", s === S.slot && "on")} onClick={() => set({ slot: s })}>{tr(s)}</button>))}</div>)}
           {S.when !== "now" && (<div className="card row"><div><h3>{t("לחזור על זה כל שבוע", "Repeat every week")}</h3><span className="muted small">{t("פרסום קבוע באותו יום ושעה", "A fixed post on the same day and time")}</span></div><Switch on={S.repeat} onClick={() => set({ repeat: !S.repeat })} label={t("פרסום קבוע", "Recurring post")} /></div>)}
         </div>
-        <button className="btn btn-primary" disabled={!S.nets.length || !S.chosen} onClick={publish}>
+        {S.chosen && !S.chosen.baked && editSource(S.chosen) && !S.bake && (
+          <span className="muted small tc">{t("לפני הפרסום נצרוב לקובץ אחד את האפקט, הלוגו והכתוביות. השאירו את המסך פתוח עד הסוף.", "Before publishing we'll put the effect, logo and captions into one file. Keep the screen open until it ends.")}</span>
+        )}
+        {S.bake ? (
+          <div className="col" style={{ gap: 8 }}>
+            <div className="bakebar" role="progressbar" aria-valuenow={Math.round(S.bake.p * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.round(S.bake.p * 100)}%` }} /></div>
+            <span className="small tc">{t(`מכינים את הקובץ… ${Math.round(S.bake.p * 100)}%`, `Making the file… ${Math.round(S.bake.p * 100)}%`)}</span>
+            <button className="btn btn-outline" style={{ height: 44, fontSize: 14 }} onClick={() => { bakeCancel.current = true; }}>{t("ביטול", "Cancel")}</button>
+          </div>
+        ) : <button className="btn btn-primary" disabled={!S.nets.length || !S.chosen} onClick={publish}>
           {!S.nets.length ? t("בחרו לפחות רשת אחת", "Pick at least one network")
             : S.when === "now" ? t(`פרסום עכשיו ל-${S.nets.length} רשתות`, `Publish now to ${S.nets.length} networks`)
             : S.when === "best" ? t("תזמון לזמן המומלץ · היום 20:00", "Schedule for the best time · Today 20:00")
             : t(`תזמון ל${S.slot}`, `Schedule for ${tr(S.slot)}`)}
-        </button>
+        </button>}
       </section>
     ),
 
@@ -1772,6 +1829,11 @@ export default function GilosApp() {
               <div key={n} className="card row"><span className="row"><i className="dot" style={{ "--c": color(n) }} /><span className="ltr">{n}</span></span><span style={{ color: color(n), fontSize: 13 }}>{d.now ? t("✓ עלה", "✓ Live") : t("◷ מתוזמן", "◷ Scheduled")}</span></div>
             ))}
           </div>
+          {d.file && (
+            <a className="btn btn-outline" style={{ height: 44, fontSize: 14, textDecoration: "none" }} href={d.file.url} download={`gilos-${d.name}.${d.file.ext}`}>
+              ⬇ {d.file.ext === "jpg" ? t("הורדת התמונה הסופית", "Download the final photo") : t("הורדת הסרטון הסופי", "Download the final video")} <span className="ltr small">.{d.file.ext}</span>
+            </a>
+          )}
           <div className="grow" />
           <button className="btn btn-primary" onClick={() => go("upload")}>{t("העלאה נוספת", "Upload another")}</button>
           <button className="ghost" onClick={() => go("calendar")}>{t("ללוח התוכן", "Go to calendar")}</button>

@@ -325,16 +325,23 @@ async function renderVideo({ source, cfg, filter, logo, font, music, audioCtx, o
   const cleanup = [];
   let musicFailed = false, origBuf = null, musicBuf = null;
 
-  let media, mw, mh, dur;
-  const segs = (cfg.segments || []).filter((s) => segLen(s) > 0.05);
+  let media, mw, mh, dur, segs = [];
   if (source.kind === "video") {
-    if (!segs.length) throw new Error("no segments");
     const el = document.createElement("video");
     Object.assign(el, { src: source.src, playsInline: true, preload: "auto", muted: false });
     el.style.cssText = "position:fixed;width:1px;height:1px;opacity:0;pointer-events:none";
     document.body.appendChild(el);
     cleanup.push(() => { el.pause(); el.remove(); });
     if (el.readyState < 1) await waitFor(el, "loadedmetadata");
+    // קטע בלי סוף (גרסה שלא נפתחה בחלון העריכה) = כל הסרטון; קטע שחורג נחתך לאורך הסרטון
+    const full = isFinite(el.duration) ? el.duration : 0;
+    const fixed = (cfg.segments || []).map((s) => {
+      const start = s.start < full ? s.start : 0;
+      return { start, end: s.end > start && s.end <= full ? s.end : full };
+    });
+    cfg = { ...cfg, segments: fixed }; // כך גם תזמון הכתוביות נבדק מול הקטעים האמיתיים
+    segs = fixed.filter((s) => segLen(s) > 0.05);
+    if (!segs.length) throw new Error("no segments");
     dur = totalLen(segs);
     if (cfg.orig && cfg.origVol > 0) {
       // הסאונד המקורי מפוענח מהקובץ, והקטעים מחוברים לרצועה אחת. סרטון ארוך מדי
@@ -455,9 +462,21 @@ async function renderVideo({ source, cfg, filter, logo, font, music, audioCtx, o
   return { blob, url: URL.createObjectURL(blob), ext: type.includes("mp4") ? "mp4" : "webm", type, musicFailed };
 }
 
-/* ---------- חלון העריכה ---------- */
-export default function VideoEditor({ t, header, version, source, filter, effectName, logo, logoCfg, defaults, music, saved, Switch, toast, onDone }) {
-  const [cfg, setCfg] = useState(() => ({
+// תמונה: פריים אחד, באותו ציור כמו הסרטון (אפקט, לוגו וכיתוב), כקובץ JPEG
+async function renderStill({ source, cfg, filter, logo, font }) {
+  const [W, H] = RATIOS[cfg.ratio];
+  const img = await loadImage(source.src);
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  drawFrame(canvas.getContext("2d"), W, H, { media: img, kind: "image", mw: img.naturalWidth, mh: img.naturalHeight, t: cfg.imgDur / 2, dur: cfg.imgDur, cfg: { ...cfg, fade: false }, filter, logo, font, still: true });
+  const blob = await new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("toBlob"))), "image/jpeg", 0.92));
+  return { blob, url: URL.createObjectURL(blob), ext: "jpg", type: "image/jpeg", musicFailed: false };
+}
+
+// ההגדרות שחלון העריכה נפתח איתן. גם הצריבה האוטומטית בפרסום משתמשת בהן,
+// כך שגרסה שלא נפתחה בעורך יוצאת בדיוק כמו שהעורך היה מפיק אותה
+function initialCfg({ defaults, music, logo, logoCfg, saved }) {
+  return {
     ratio: "9:16", start: 0, end: 0, imgDur: 6, fade: true,
     caps: defaults.caps, capText: defaults.capText, capStyle: "pop", capSize: defaults.bigCaps ? "l" : "m", capPos: "bottom",
     orig: true, origVol: 1, music: !!music, musicVol: 0.6,
@@ -470,7 +489,24 @@ export default function VideoEditor({ t, header, version, source, filter, effect
       caps: true, words: defaults.auto.words, capText: defaults.auto.words.map((w) => w.word).join(" "),
       wordsKey: segKey([{ start: 0, end: defaults.auto.duration }]),
     } : {}),
-  }));
+  };
+}
+
+// צריבה בלי לפתוח את חלון העריכה: לגרסה שהולכת לפרסום. מחזיר { blob, url, ext, type, musicFailed }
+// או null אם בוטל. audioCtx נפתח מהלחיצה של המשתמש (דרישת הדפדפן לסאונד)
+export async function bakeVersion({ source, filter, logo, logoCfg, defaults, music, ratio, audioCtx, onProgress = () => {}, cancelled = () => false }) {
+  const cfg = { ...initialCfg({ defaults, music, logo, logoCfg }), ...(ratio ? { ratio } : {}) };
+  const font = getComputedStyle(document.body).fontFamily || "sans-serif";
+  await document.fonts?.load(`800 40px ${font}`).catch(() => {});
+  const lg = await prepareLogo(logo).catch(() => null);
+  if (source.kind === "image") return renderStill({ source, cfg, filter, logo: lg, font });
+  if (!canRender()) throw new Error("unsupported");
+  return renderVideo({ source, cfg, filter, logo: lg, font, music, audioCtx, onProgress, cancelled });
+}
+
+/* ---------- חלון העריכה ---------- */
+export default function VideoEditor({ t, header, version, source, filter, effectName, logo, logoCfg, defaults, music, saved, Switch, toast, onDone }) {
+  const [cfg, setCfg] = useState(() => initialCfg({ defaults, music, logo, logoCfg, saved }));
   const segRef = useRef(0); // באיזה קטע התצוגה המקדימה נמצאת
   const [tab, setTab] = useState("cut");
   const [dur, setDur] = useState(0); // אורך המקור
@@ -819,7 +855,7 @@ export default function VideoEditor({ t, header, version, source, filter, effect
             <h3>{t("הסרטון הערוך", "Your edited video")}</h3>
             <video className="edresult" src={result.url} controls playsInline style={{ aspectRatio: `${RW} / ${RH}` }} />
             <div className="acts">
-              <button className="act pub" style={{ height: 42 }} onClick={() => onDone({ url: result.url, cfg })}>{t("✓ שימוש בגרסה הזו", "✓ Use this version")}</button>
+              <button className="act pub" style={{ height: 42 }} onClick={() => onDone({ url: result.url, cfg, file: { url: result.url, ext: result.ext, type: result.type } })}>{t("✓ שימוש בגרסה הזו", "✓ Use this version")}</button>
               <a className="act" style={{ height: 42, display: "flex", alignItems: "center", justifyContent: "center" }} href={result.url} download={`gilos-${version.id}.${result.ext}`}>{t("הורדה", "Download")}</a>
               {canShare && <button className="act" style={{ height: 42 }} onClick={share}>{t("שיתוף", "Share")}</button>}
             </div>
