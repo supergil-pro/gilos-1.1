@@ -1079,7 +1079,7 @@ export default function GilosApp() {
   };
 
   const findVersion = (id) => S.versions.find((x) => x.id === id) || S.saved.find((x) => x.id === id);
-  const openPreview = (v) => set({ pv: v.id, note: "", picks: [], applying: false, screen: "vpreview" });
+  const openPreview = (v) => set({ pv: v.id, note: "", picks: [], applying: false, ai: null, screen: "vpreview" });
   const updateVersion = (id, fn) => set((s) => {
     const swap = (list) => list.map((x) => (x.id === id ? fn(x) : x));
     return { versions: swap(s.versions), saved: swap(s.saved), chosen: s.chosen?.id === id ? fn(s.chosen) : s.chosen };
@@ -1152,6 +1152,60 @@ export default function GilosApp() {
     updateVersion(v.id, (x) => bakedVersion(x, file || { url, ext: "webm", type: "video/webm" }, cfg));
     set({ screen: "vpreview" });
     toast(t("הגרסה עודכנה לסרטון הערוך", "The version now uses your edited video"));
+  };
+
+  /* ---------- תמונה עם AI (ChatGPT): יצירה מפרומפט או עריכה של התמונה של הגרסה ---------- */
+  // S.ai: { mode: "edit" | "new", prompt, busy, result } כשהחלון פתוח, null כשסגור
+  const openAi = (v) => set({ ai: { mode: verKind(v) === "image" && v.img ? "edit" : "new", prompt: "", busy: false, result: null } });
+  const AI_ERR = {
+    not_configured: t("יצירת תמונות עם AI עוד לא מחוברת.", "AI images aren't connected yet."),
+    login_required: t("יצירת תמונות עם AI זמינה אחרי הרשמה.", "AI images are available after sign-up."),
+    no_credits: t("נגמרו היצירות — אפשר לשדרג בהגדרות", "You're out of creations — upgrade in Settings"),
+    blocked: t("הבקשה נחסמה על ידי מסנן התוכן. נסו לנסח אחרת.", "The request was blocked by the content filter. Try rephrasing."),
+    rate_limited: t("יותר מדי בקשות כרגע. נסו שוב בעוד דקה.", "Too many requests right now. Try again in a minute."),
+    too_large: t("התמונה גדולה מדי.", "The image is too large."),
+  };
+  // התמונה נשלחת מוקטנת (עד 1536 פיקסלים, JPEG), כדי לעמוד במגבלת הגודל של השרת
+  const shrinkImage = async (src) => {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const k = Math.min(1, 1536 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = Object.assign(document.createElement("canvas"), { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) });
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.9));
+  };
+  const runAi = async (v) => {
+    const ai = S.ai;
+    if (!ai || ai.busy || !ai.prompt.trim()) return;
+    if (!supabase || !S.uid) return toast(AI_ERR.login_required);
+    if (S.credits < 1) return toast(AI_ERR.no_credits);
+    set((s) => ({ ai: { ...s.ai, busy: true, result: null } }));
+    let res = null, data = {};
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const form = new FormData();
+      form.append("prompt", ai.prompt.trim());
+      form.append("size", S.format === "פוסט" ? "square" : "portrait");
+      if (ai.mode === "edit" && v.img) form.append("image", await shrinkImage(v.img), "image.jpg");
+      res = await fetch("/api/image", { method: "POST", headers: { Authorization: `Bearer ${sess.session?.access_token || ""}` }, body: form });
+      data = await res.json().catch(() => ({}));
+    } catch { /* בלי חיבור: נופל להודעה הכללית למטה */ }
+    if (Number.isInteger(data.credits)) set({ credits: data.credits });
+    if (!res?.ok || !data.image) {
+      set((s) => ({ ai: s.ai && { ...s.ai, busy: false } }));
+      return toast(AI_ERR[data.error?.code] || t("יצירת התמונה נכשלה. נסו שוב.", "Creating the image failed. Try again."));
+    }
+    set((s) => ({ ai: s.ai && { ...s.ai, busy: false, result: data.image } }));
+  };
+  // התמונה מה-AI הופכת לתמונה של הגרסה. האפקט והלוגו של הגרסה ממשיכים לחול עליה
+  const applyAiImage = (v) => {
+    const img = S.ai?.result, prompt = S.ai?.prompt.trim();
+    if (!img) return;
+    updateVersion(v.id, (x) => ({
+      ...x, img, vid: null, baked: false, file: null, edit: null, srcImg: null, srcVid: null,
+      fx: (x.baked ? x.srcFx : x.fx) || {}, rev: (x.rev || 1) + 1, notes: [...(x.notes || []), `AI: ${prompt}`],
+    }));
+    set({ ai: null });
+    toast(t("התמונה החדשה נכנסה לגרסה", "The new image is now in this version"));
   };
 
   const toPublish = (v) => set({ chosen: v, caption: caps[S.cap].text, screen: "publish" });
@@ -1710,6 +1764,41 @@ export default function GilosApp() {
             <button className="btn btn-primary btn-sm edopen" disabled={S.applying || !editSource(v)} onClick={() => go("editor")}>
               ✂️ {v.baked ? t("חזרה לחלון העריכה", "Back to the editor") : t("חלון עריכה: חיתוך, כיתוב, מוזיקה והפקה", "Editor: trim, captions, music and export")}
             </button>
+            {!S.ai ? (
+              <button className="chip small aibtn" disabled={S.applying} onClick={() => openAi(v)}>🪄 {t("תמונה עם AI (ChatGPT)", "AI image (ChatGPT)")}</button>
+            ) : (
+              <div className="card stack aicard">
+                <div className="row">
+                  <h3>🪄 {t("תמונה עם AI", "AI image")}</h3>
+                  <button className="chip small" style={{ minHeight: 30 }} disabled={S.ai.busy} onClick={() => set({ ai: null })} aria-label={t("סגירה", "Close")}>×</button>
+                </div>
+                {verKind(v) === "image" && v.img && (
+                  <Seg value={S.ai.mode} onChange={(mode) => set((s) => ({ ai: { ...s.ai, mode } }))}
+                    options={[["edit", t("עריכת התמונה", "Edit this photo")], ["new", t("תמונה חדשה", "New image")]]} />
+                )}
+                <textarea dir="auto" style={{ height: 84, fontSize: 14 }} disabled={S.ai.busy} aria-label={t("מה ליצור", "What to create")}
+                  value={S.ai.prompt} onChange={(e) => set((s) => ({ ai: { ...s.ai, prompt: e.target.value } }))}
+                  placeholder={S.ai.mode === "edit"
+                    ? t("מה לשנות? למשל: להחליף את הרקע לחוף ים בשקיעה, להוסיף תאורת ניאון", "What to change? e.g. swap the background for a beach at sunset, add neon lighting")
+                    : t("מה ליצור? למשל: כוס קפה על שולחן עץ, אור בוקר, סגנון מגזין", "What to create? e.g. a cup of coffee on a wooden table, morning light, magazine style")} />
+                {S.ai.busy && <div className="row start" style={{ gap: 10 }}><span className="ring" style={{ width: 28, height: 28 }} /><span className="small">{t("ה-AI יוצר את התמונה… זה לוקח עד דקה", "The AI is creating the image… up to a minute")}</span></div>}
+                {S.ai.result && !S.ai.busy && (
+                  <>
+                    <img className="airesult" src={S.ai.result} alt={t("התמונה שנוצרה", "The created image")} /> {/* eslint-disable-line @next/next/no-img-element */}
+                    <div className="row" style={{ gap: 8 }}>
+                      <button className="btn btn-primary btn-sm grow" onClick={() => applyAiImage(v)}>✓ {t("שימוש בתמונה", "Use this image")}</button>
+                      <button className="btn btn-soft btn-sm" onClick={() => runAi(v)}>↻ {t("שוב", "Again")}</button>
+                    </div>
+                  </>
+                )}
+                {!S.ai.result && (
+                  <button className="btn btn-primary btn-sm" disabled={S.ai.busy || !S.ai.prompt.trim()} onClick={() => runAi(v)}>
+                    ✨ {S.ai.mode === "edit" ? t("עריכה", "Edit") : t("יצירה", "Create")} · {t("יצירה אחת", "1 creation")}
+                  </button>
+                )}
+                <span className="muted small">{S.uid ? t(`נותרו ${S.credits} יצירות. התמונה נוצרת ב-AI של OpenAI.`, `${S.credits} creations left. Made with OpenAI's AI.`) : t("זמין למשתמשים רשומים.", "Available to registered users.")}</span>
+              </div>
+            )}
             <div className="card stack logocard">
               <div className="row">
                 <h3>{t("לוגו", "Logo")}</h3>

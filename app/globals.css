@@ -668,3 +668,8 @@ nav button { touch-action: manipulation; }
 
 /* הודעת מנהל במסך הבית */
 .announce { border: 1px solid var(--yellow); box-shadow: 0 0 10px rgba(255, 230, 0, 0.35); border-radius: 14px; padding: 10px 12px; font-size: 13.5px; }
+
+/* תמונה עם AI במסך התצוגה המקדימה */
+.aibtn { flex: none; align-self: center; min-height: 34px; padding: 0 14px; color: #fff; --c: #b026ff; border-color: #b026ff; box-shadow: 0 0 9px rgba(176, 38, 255, 0.55); }
+.aicard { border-color: #b026ff; box-shadow: 0 0 12px rgba(176, 38, 255, 0.35); }
+.airesult { width: 100%; max-height: 360px; object-fit: contain; border-radius: 12px; background: #000; }
