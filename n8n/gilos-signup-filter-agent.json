@@ -1,0 +1,183 @@
+{
+  "name": "GILOS – סוכן מסנן נרשמים",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "minutes", "minutesInterval": 10 } ] }
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "כל 10 דקות",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "בדיקה ידנית",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 200]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "s1", "name": "supabase_url", "value": "https://YOUR-PROJECT.supabase.co", "type": "string" },
+            { "id": "s2", "name": "alert_email", "value": "you@example.com", "type": "string" },
+            { "id": "s3", "name": "from_email", "value": "GILOS n8n <you@example.com>", "type": "string" },
+            { "id": "s4", "name": "first_run_hours", "value": 24, "type": "number" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "הגדרות",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 100],
+      "notes": "ממלאים כאן: כתובת פרויקט ה-Supabase, המייל שמקבל התראות והמייל השולח."
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.supabase_url }}/auth/v1/admin/users?per_page=200",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "שליפת משתמשים",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 100],
+      "notes": "Credential מסוג Custom Auth עם המפתח הסודי של Supabase (ראו README)."
+    },
+    {
+      "parameters": {
+        "url": "={{ $('הגדרות').first().json.supabase_url }}/rest/v1/profiles?select=user_id,name,data&order=created_at.desc&limit=200",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "שליפת פרופילים",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 100],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// מוצא רק נרשמים שנוספו מאז הבדיקה הקודמת, ומצרף לכל אחד את השאלון שלו\n// ואת רשימת הנרשמים האחרים מ-24 השעות האחרונות (כדי שהסוכן יזהה סדרות של חשבונות).\nconst s = $('הגדרות').first().json;\nconst users = $('שליפת משתמשים').first().json.users || [];\nconst profiles = $('שליפת פרופילים').all().map(i => i.json).filter(p => p.user_id);\n\n// זוכר מתי בדקנו בפעם האחרונה. נשמר רק בהרצה אוטומטית (workflow פעיל),\n// בבדיקה ידנית בודקים תמיד את first_run_hours השעות האחרונות.\nconst store = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst since = store.lastChecked ? new Date(store.lastChecked).getTime() : now - s.first_run_hours * 3600e3;\nstore.lastChecked = new Date(now).toISOString();\n\nconst age = u => now - new Date(u.created_at).getTime();\nconst fresh = users.filter(u => new Date(u.created_at).getTime() > since);\nconst lastDay = users.filter(u => age(u) < 24 * 3600e3);\n\nreturn fresh.map(u => {\n  const p = profiles.find(x => x.user_id === u.id);\n  return {\n    json: {\n      id: u.id,\n      email: u.email,\n      name: p?.name || u.user_metadata?.name || '',\n      created_at: u.created_at,\n      confirmed: !!u.email_confirmed_at,\n      quiz: p?.data?.quiz || null,\n      same_day: lastDay.filter(x => x.id !== u.id).map(x => x.email),\n    },\n  };\n});"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "נרשמים חדשים",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 100]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ `בדוק את הנרשם הזה ל-GILOS:\nמייל: ${$json.email}\nשם: ${$json.name || '(ריק)'}\nנרשם ב: ${$json.created_at}\nאישר את המייל: ${$json.confirmed ? 'כן' : 'לא'}\nשאלון: ${$json.quiz ? JSON.stringify($json.quiz) : '(לא מולא)'}\nנרשמים אחרים ב-24 השעות האחרונות: ${$json.same_day.join(', ') || 'אין'}` }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "אתה סוכן שמסנן נרשמים חדשים לאפליקציית GILOS (אפליקציה ליצירת תוכן לרשתות חברתיות, בעיקר למשתמשים בישראל).\nהמטרה: לזהות חשבונות מזויפים או חשודים, בלי לסמן אנשים אמיתיים בטעות.\n\nסימנים לחשבון חשוד:\n- דומיין של מייל זמני. אם הדומיין לא מוכר לך, השתמש בכלי 'בדיקת דומיין זמני'. אל תבדוק דומיינים מוכרים כמו gmail.com, walla.co.il, outlook.com.\n- שם או מייל שנראים כמו הקלדה אקראית (asdf, qwerty, xkqz123) או test.\n- סדרה של חשבונות דומים שנרשמו בזמן קצר (user1, user2, user3 באותו דומיין).\n- שאלון שמולא בתשובות אקראיות או סותרות.\n\nחשוב:\n- שמות בעברית, שמות באנגלית בתעתיק (yossi, moshe.k) ומיילים עם מספרים (dana1990) הם נורמליים.\n- סימן אחד חלש לבד לא מספיק כדי לסמן חשוד.\n- מייל שעוד לא אושר זה נורמלי בדקות הראשונות.\n\nהחלטה (verdict): ok = נראה אמיתי, suspicious = כדאי שמנהל יבדוק, fake = כמעט בטוח מזויף.\nconfidence: 0 עד 100. reason: משפט קצר בעברית שמסביר את ההחלטה."
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "סוכן מסנן",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [1200, 100]
+    },
+    {
+      "parameters": {
+        "model": { "__rl": true, "mode": "list", "value": "gpt-5-mini" },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [1080, 340]
+    },
+    {
+      "parameters": {
+        "toolDescription": "בודק אם דומיין של מייל שייך לשירות מיילים זמניים (disposable). שולח רק את הדומיין, לא את המייל המלא. מחזיר disposable: true/false.",
+        "url": "={{ 'https://disposable.debounce.io/?email=check@' + $fromAI('domain', 'הדומיין של המייל בלבד, למשל tempmail.com', 'string') }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "בדיקת דומיין זמני",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [1240, 340]
+    },
+    {
+      "parameters": {
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"verdict\": \"suspicious\",\n  \"confidence\": 70,\n  \"reason\": \"מייל מדומיין זמני ושם שנראה כמו הקלדה אקראית\"\n}"
+      },
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "פורמט התשובה",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [1400, 340]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.output.verdict }}",
+              "rightValue": "ok",
+              "operator": { "type": "string", "operation": "notEquals" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000011",
+      "name": "חשוד?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1560, 100]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('הגדרות').first().json.from_email }}",
+        "toEmail": "={{ $('הגדרות').first().json.alert_email }}",
+        "subject": "={{ ($json.output.verdict === 'fake' ? '❌ נרשם מזויף: ' : '⚠️ נרשם חשוד: ') + $('נרשמים חדשים').item.json.email }}",
+        "emailFormat": "text",
+        "text": "={{ `הסוכן סימן נרשם חדש ל-GILOS:\n\nמייל: ${$('נרשמים חדשים').item.json.email}\nשם: ${$('נרשמים חדשים').item.json.name || '(ריק)'}\nנרשם ב: ${$('נרשמים חדשים').item.json.created_at}\n\nהחלטה: ${$json.output.verdict === 'fake' ? 'מזויף' : 'חשוד'} (ביטחון ${$json.output.confidence}%)\nסיבה: ${$json.output.reason}\n\nהסוכן לא חסם אף אחד. לחסימה או לבדיקה: https://gilos-1-1.vercel.app/admin` }}",
+        "options": { "appendAttribution": false }
+      },
+      "id": "a1000000-0000-4000-8000-000000000012",
+      "name": "התראה במייל",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1800, 80]
+    }
+  ],
+  "connections": {
+    "כל 10 דקות": { "main": [ [ { "node": "הגדרות", "type": "main", "index": 0 } ] ] },
+    "בדיקה ידנית": { "main": [ [ { "node": "הגדרות", "type": "main", "index": 0 } ] ] },
+    "הגדרות": { "main": [ [ { "node": "שליפת משתמשים", "type": "main", "index": 0 } ] ] },
+    "שליפת משתמשים": { "main": [ [ { "node": "שליפת פרופילים", "type": "main", "index": 0 } ] ] },
+    "שליפת פרופילים": { "main": [ [ { "node": "נרשמים חדשים", "type": "main", "index": 0 } ] ] },
+    "נרשמים חדשים": { "main": [ [ { "node": "סוכן מסנן", "type": "main", "index": 0 } ] ] },
+    "OpenAI": { "ai_languageModel": [ [ { "node": "סוכן מסנן", "type": "ai_languageModel", "index": 0 } ] ] },
+    "בדיקת דומיין זמני": { "ai_tool": [ [ { "node": "סוכן מסנן", "type": "ai_tool", "index": 0 } ] ] },
+    "פורמט התשובה": { "ai_outputParser": [ [ { "node": "סוכן מסנן", "type": "ai_outputParser", "index": 0 } ] ] },
+    "סוכן מסנן": { "main": [ [ { "node": "חשוד?", "type": "main", "index": 0 } ] ] },
+    "חשוד?": { "main": [ [ { "node": "התראה במייל", "type": "main", "index": 0 } ], [] ] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

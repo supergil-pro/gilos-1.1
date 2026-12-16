@@ -1,0 +1,1065 @@
+[
+  {
+    "updatedAt": "2026-12-16T16:06:32.471Z",
+    "createdAt": "2026-12-16T10:24:29.056Z",
+    "id": "wXufhbg5Skiux1iU",
+    "name": "GILOS 3 – תזמון ופרסום",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "id": "e0810cb1-7cd4-498f-900b-10a71020a513",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "gilos/schedule",
+          "responseMode": "responseNode",
+          "options": {
+            "allowedOrigins": "*"
+          }
+        },
+        "webhookId": "bfd85837-2338-4693-aa4d-8f4599e33780"
+      },
+      {
+        "id": "939fa89f-6ea7-4684-9657-b74a5211e321",
+        "name": "Build Job",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          220,
+          0
+        ],
+        "parameters": {
+          "jsCode": "const b = $input.first().json.body || {};\nlet at = new Date(b.publish_at || Date.now());\nif (isNaN(at)) at = new Date();\nif (at < new Date()) at = new Date(Date.now() + 5000);\nconst platforms = Array.isArray(b.platforms) && b.platforms.length ? b.platforms : ['Instagram'];\nreturn [{ json: {\n  ok: true,\n  job_id: 'job_' + Date.now().toString(36) + Math.random().toString(36).slice(2,5),\n  status: 'scheduled',\n  user_id: b.user_id || 'guest',\n  caption: b.caption || '',\n  media_url: b.media_url || '',\n  platforms,\n  platform: platforms.join(', '),\n  publish_at: at.toISOString(),\n  callback_url: b.callback_url || ''\n}}];"
+        }
+      },
+      {
+        "id": "d9748243-ad92-48f8-b6da-f9e10c980c4b",
+        "name": "Respond Scheduled",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          660,
+          0
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ JSON.stringify($('Build Job').first().json) }}",
+          "options": {
+            "responseCode": 202
+          }
+        }
+      },
+      {
+        "id": "685964d7-9199-4969-b137-769efdd22c70",
+        "name": "Wait Until Publish Time",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          880,
+          0
+        ],
+        "parameters": {
+          "resume": "specificTime",
+          "dateTime": "={{ $('Build Job').first().json.publish_at }}"
+        },
+        "webhookId": "81ea8030-e534-496d-b4e0-af6e3b28f2a8"
+      },
+      {
+        "id": "39fa5d7c-aaab-41e6-9fd7-1b694f318586",
+        "name": "Has Callback?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          3520,
+          0
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "9ca26855-0965-4747-a291-2ca66cab01bf",
+                "leftValue": "={{ !!$('Publish to Networks').first().json.callback_url }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        }
+      },
+      {
+        "id": "99aeffde-3167-4d85-9739-903c042cfa68",
+        "name": "Notify GILOS App",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          3740,
+          -80
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $('Publish to Networks').first().json.callback_url }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ job_id: $('Publish to Networks').first().json.job_id, status: 'published', results: $('Publish to Networks').first().json.results }) }}",
+          "options": {}
+        }
+      },
+      {
+        "id": "6c6e0470-2a0e-4172-818e-c22bd9890c85",
+        "name": "List Jobs (GET)",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          300
+        ],
+        "parameters": {
+          "httpMethod": "GET",
+          "path": "gilos/jobs",
+          "responseMode": "responseNode",
+          "options": {
+            "allowedOrigins": "*"
+          }
+        },
+        "webhookId": "4b12defb-db4f-4a9a-b600-cff6a31ad255"
+      },
+      {
+        "id": "d2a709e8-cc64-4b04-a661-e7da1dfad262",
+        "name": "Get User Posts",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          220,
+          300
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "TSSSFBqlGlgdyNQF",
+            "mode": "id"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "user_id",
+                "condition": "eq",
+                "keyValue": "={{ $json.query.user_id || 'guest' }}"
+              }
+            ]
+          },
+          "returnAll": true
+        },
+        "alwaysOutputData": true
+      },
+      {
+        "id": "0d0867b5-bd07-4adf-b2df-aab63887aecd",
+        "name": "Build Stats",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          440,
+          300
+        ],
+        "parameters": {
+          "jsCode": "const rows = $input.all().map(i => i.json).filter(r => r && r.job_id);\nrows.sort((a, b) => (b.publish_at || '').localeCompare(a.publish_at || ''));\nconst byPlatform = {};\nfor (const r of rows) for (const p of (r.platform || '').split(', ').filter(Boolean)) byPlatform[p] = (byPlatform[p] || 0) + 1;\nconst published = rows.filter(r => r.status === 'published').length;\nreturn [{ json: { ok: true, jobs: rows, stats: { total: rows.length, published, scheduled: rows.length - published, byPlatform } } }];"
+        }
+      },
+      {
+        "id": "33fde7a4-7dec-4db8-aace-70e838b55942",
+        "name": "Respond Jobs",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          660,
+          300
+        ],
+        "parameters": {
+          "respondWith": "firstIncomingItem",
+          "options": {
+            "responseCode": 200
+          }
+        }
+      },
+      {
+        "id": "0b8e4419-58d3-4c6b-a376-d9e9ede6d31a",
+        "name": "Save to Data Table",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          440,
+          0
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "insert",
+          "dataTableId": {
+            "__rl": true,
+            "value": "TSSSFBqlGlgdyNQF",
+            "mode": "id"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "job_id": "={{ $json.job_id }}",
+              "user_id": "={{ $json.user_id }}",
+              "platform": "={{ $json.platform }}",
+              "caption": "={{ $json.caption }}",
+              "status": "scheduled",
+              "publish_at": "={{ $json.publish_at }}",
+              "media_url": "={{ $json.media_url || '' }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "job_id",
+                "displayName": "job_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "user_id",
+                "displayName": "user_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "platform",
+                "displayName": "platform",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "caption",
+                "displayName": "caption",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "publish_at",
+                "displayName": "publish_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "published_at",
+                "displayName": "published_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "post_url",
+                "displayName": "post_url",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "error",
+                "displayName": "error",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "media_url",
+                "displayName": "media_url",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        }
+      },
+      {
+        "id": "d23377c6-5fa9-48f4-a67f-63961567cb31",
+        "name": "Get IG Connection",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          1100,
+          0
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "nwMIDTokGmndSl6R",
+            "mode": "id"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "user_id",
+                "condition": "eq",
+                "keyValue": "={{ $('Build Job').first().json.user_id }}"
+              },
+              {
+                "keyName": "platform",
+                "condition": "eq",
+                "keyValue": "Instagram"
+              }
+            ]
+          },
+          "returnAll": true
+        },
+        "alwaysOutputData": true
+      },
+      {
+        "id": "5e45c025-a722-43de-a91e-76e0f4a2f413",
+        "name": "Plan",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1320,
+          0
+        ],
+        "parameters": {
+          "jsCode": "const job = $('Build Job').first().json;\nconst conn = $input.all().map(i => i.json).find(r => r && r.status === 'connected' && r.access_token);\nconst wantsIg = job.platforms.includes('Instagram');\nconst media = job.media_url || '';\nconst isVideo = /\\.(mp4|mov|m4v)$/i.test(media);\nlet reason = '';\nif (wantsIg && !conn) reason = 'חשבון האינסטגרם לא מחובר';\nelse if (wantsIg && !media) reason = 'אינסטגרם דורש תמונה או סרטון מבנק המדיה';\nconst ig = wantsIg && !reason;\nreturn [{ json: { job, wantsIg, ig, reason, isVideo, media,\n  ig_user_id: conn ? conn.ig_user_id : '', token: conn ? conn.access_token : '' } }];"
+        }
+      },
+      {
+        "id": "454d955c-0cc3-48bb-8926-110701e74caf",
+        "name": "Publish to Instagram?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1540,
+          0
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "6fdd9a7b-1a51-4467-ab92-e2f83cec50b5",
+                "leftValue": "={{ $json.ig }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        }
+      },
+      {
+        "id": "3b9240b9-5ba6-4dd9-96ad-43cfb6117d74",
+        "name": "Create IG Container",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1760,
+          -200
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "={{ 'https://graph.facebook.com/v26.0/' + $json.ig_user_id + '/media' }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "contentType": "json",
+          "jsonBody": "={{ JSON.stringify(Object.assign({ caption: $json.job.caption, access_token: $json.token }, $json.isVideo ? { media_type: 'REELS', video_url: $json.media } : { image_url: $json.media })) }}",
+          "options": {}
+        },
+        "onError": "continueErrorOutput"
+      },
+      {
+        "id": "25e5a398-26f8-4ffb-9d36-b2652bec96ab",
+        "name": "Wait for Processing",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1980,
+          -200
+        ],
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": 5,
+          "unit": "seconds"
+        },
+        "webhookId": "0ed1d139-7d2c-4f4f-be8d-d8fe5404fee1"
+      },
+      {
+        "id": "dc7677a8-c201-42b9-aecd-2aa0305ceb44",
+        "name": "Check Container",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2200,
+          -200
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "={{ 'https://graph.facebook.com/v26.0/' + $('Create IG Container').first().json.id }}",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "fields",
+                "value": "status_code,status"
+              },
+              {
+                "name": "access_token",
+                "value": "={{ $('Plan').first().json.token }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "onError": "continueErrorOutput"
+      },
+      {
+        "id": "ede35476-6367-447a-b4d3-c9e1622bc363",
+        "name": "Container Ready?",
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.2,
+        "position": [
+          2420,
+          -200
+        ],
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "50d0c92b-5833-4912-95f1-ee880e0dbd1e",
+                      "leftValue": "={{ $json.status_code }}",
+                      "rightValue": "FINISHED",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "ready"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "5552e853-4586-401a-a2f0-101e9babe7f3",
+                      "leftValue": "={{ $json.status_code }}",
+                      "rightValue": "ERROR",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "error"
+              }
+            ]
+          },
+          "options": {
+            "fallbackOutput": "extra",
+            "renameFallbackOutput": "processing"
+          }
+        }
+      },
+      {
+        "id": "1970a4ed-a224-4d18-bb1a-a408bc66f696",
+        "name": "Publish IG Post",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2640,
+          -300
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "={{ 'https://graph.facebook.com/v26.0/' + $('Plan').first().json.ig_user_id + '/media_publish' }}",
+          "sendBody": true,
+          "contentType": "form-urlencoded",
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "creation_id",
+                "value": "={{ $('Create IG Container').first().json.id }}"
+              },
+              {
+                "name": "access_token",
+                "value": "={{ $('Plan').first().json.token }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "onError": "continueErrorOutput"
+      },
+      {
+        "id": "caf30fb4-7587-42b7-a9dd-1a8639c67b6d",
+        "name": "Get Permalink",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2860,
+          -300
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "={{ 'https://graph.facebook.com/v26.0/' + $json.id }}",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "fields",
+                "value": "id,permalink"
+              },
+              {
+                "name": "access_token",
+                "value": "={{ $('Plan').first().json.token }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "onError": "continueErrorOutput"
+      },
+      {
+        "id": "5ecce050-1b13-45c9-8a32-4c37075cfbd9",
+        "name": "Publish to Networks",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          3080,
+          0
+        ],
+        "parameters": {
+          "jsCode": "const plan = $('Plan').first().json;\nconst job = plan.job;\nconst inp = $input.first().json || {};\nconst errMsg = (e) => {\n  if (!e) return '';\n  const m = (e.description || e.message || '') + '';\n  try { const j = JSON.parse(m.replace(/^[^{]*/, '')); return (j.error && (j.error.error_user_msg || j.error.message)) || m; } catch (x) { return m || JSON.stringify(e).slice(0, 300); }\n};\nconst results = job.platforms.map(p => {\n  if (p !== 'Instagram') return { platform: p, status: 'published', simulated: true, post_url: '' };\n  if (!plan.ig) return { platform: p, status: 'failed', error: plan.reason };\n  if (inp.permalink) return { platform: p, status: 'published', post_url: inp.permalink };\n  if (inp.status_code === 'ERROR') return { platform: p, status: 'failed', error: 'אינסטגרם לא הצליח לעבד את הקובץ: ' + (inp.status || '') };\n  return { platform: p, status: 'failed', error: errMsg(inp.error) || 'הפרסום נכשל' };\n});\nconst failed = results.filter(r => r.status === 'failed');\nreturn [{ json: { ...job, status: failed.length ? 'failed' : 'published', published_at: new Date().toISOString(),\n  post_url: results.map(r => r.post_url).filter(Boolean).join(' '), error: failed.map(f => f.platform + ': ' + f.error).join(' | '), results } }];"
+        }
+      },
+      {
+        "id": "38573e8d-eec9-470a-8ed0-d9eff3c337aa",
+        "name": "Update Status",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          3300,
+          0
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "update",
+          "dataTableId": {
+            "__rl": true,
+            "value": "TSSSFBqlGlgdyNQF",
+            "mode": "id"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "job_id",
+                "condition": "eq",
+                "keyValue": "={{ $json.job_id }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "status": "={{ $json.status }}",
+              "published_at": "={{ $json.published_at }}",
+              "post_url": "={{ $json.post_url }}",
+              "error": "={{ $json.error }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "job_id",
+                "displayName": "job_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "user_id",
+                "displayName": "user_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "platform",
+                "displayName": "platform",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "caption",
+                "displayName": "caption",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "publish_at",
+                "displayName": "publish_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "published_at",
+                "displayName": "published_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "post_url",
+                "displayName": "post_url",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "error",
+                "displayName": "error",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "media_url",
+                "displayName": "media_url",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Build Job",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Job": {
+        "main": [
+          [
+            {
+              "node": "Save to Data Table",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Save to Data Table": {
+        "main": [
+          [
+            {
+              "node": "Respond Scheduled",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Respond Scheduled": {
+        "main": [
+          [
+            {
+              "node": "Wait Until Publish Time",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Until Publish Time": {
+        "main": [
+          [
+            {
+              "node": "Get IG Connection",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get IG Connection": {
+        "main": [
+          [
+            {
+              "node": "Plan",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Plan": {
+        "main": [
+          [
+            {
+              "node": "Publish to Instagram?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Publish to Instagram?": {
+        "main": [
+          [
+            {
+              "node": "Create IG Container",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Publish to Networks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create IG Container": {
+        "main": [
+          [
+            {
+              "node": "Wait for Processing",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Publish to Networks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait for Processing": {
+        "main": [
+          [
+            {
+              "node": "Check Container",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Check Container": {
+        "main": [
+          [
+            {
+              "node": "Container Ready?",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Publish to Networks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Container Ready?": {
+        "main": [
+          [
+            {
+              "node": "Publish IG Post",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Publish to Networks",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Wait for Processing",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Publish IG Post": {
+        "main": [
+          [
+            {
+              "node": "Get Permalink",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Publish to Networks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Permalink": {
+        "main": [
+          [
+            {
+              "node": "Publish to Networks",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Publish to Networks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Publish to Networks": {
+        "main": [
+          [
+            {
+              "node": "Update Status",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update Status": {
+        "main": [
+          [
+            {
+              "node": "Has Callback?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Has Callback?": {
+        "main": [
+          [
+            {
+              "node": "Notify GILOS App",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          []
+        ]
+      },
+      "List Jobs (GET)": {
+        "main": [
+          [
+            {
+              "node": "Get User Posts",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get User Posts": {
+        "main": [
+          [
+            {
+              "node": "Build Stats",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Stats": {
+        "main": [
+          [
+            {
+              "node": "Respond Jobs",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "meta": null,
+    "nodeGroups": [],
+    "pinData": null,
+    "versionId": "0185eef8-f82b-4ee1-94a6-0ca81efb11af",
+    "activeVersionId": "0185eef8-f82b-4ee1-94a6-0ca81efb11af",
+    "versionCounter": 5,
+    "triggerCount": 2,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]
