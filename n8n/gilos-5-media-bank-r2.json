@@ -1,600 +1,580 @@
-[
-  {
-    "updatedAt": "2026-12-16T14:31:49.297Z",
-    "createdAt": "2026-12-16T13:24:07.549Z",
-    "id": "JFLjhRtSQcTJ45J8",
-    "name": "GILOS 5 – בנק מדיה אישי (Cloudflare R2)",
-    "description": null,
-    "active": true,
-    "isArchived": false,
-    "nodes": [
-      {
-        "id": "65e98550-f258-416d-8dc6-2a086cef3266",
-        "name": "הגדרות – מלא כאן",
-        "type": "n8n-nodes-base.stickyNote",
-        "typeVersion": 1,
-        "position": [
-          380,
-          -380
-        ],
-        "parameters": {
-          "width": 460,
-          "height": 250,
-          "content": "## בנק מדיה אישי – Cloudflare R2\nכל משתמש מקבל תיקייה משלו: `users/<user_id>/`\n\n1. ב-Cloudflare יוצרים bucket בשם **gilos-media** ומפעילים לו Public Development URL (r2.dev)\n2. ב-n8n יוצרים Credential מסוג **S3**: Endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, Region `auto`, Force path style ✓, ומפתחות R2\n3. בצומת **Config** ממלאים **R2_PUBLIC_BASE** (כתובת ה-r2.dev)\n4. בוחרים את ה-Credential בצומת **Upload to R2**"
+{
+  "name": "GILOS 5 – בנק מדיה אישי (Cloudflare R2)",
+  "nodes": [
+    {
+      "id": "65e98550-f258-416d-8dc6-2a086cef3266",
+      "name": "הגדרות – מלא כאן",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        -380
+      ],
+      "parameters": {
+        "width": 460,
+        "height": 250,
+        "content": "## בנק מדיה אישי – Cloudflare R2\nכל משתמש מקבל תיקייה משלו: `users/<user_id>/`\n\n1. ב-Cloudflare יוצרים bucket בשם **gilos-media** ומפעילים לו Public Development URL (r2.dev)\n2. ב-n8n יוצרים Credential מסוג **S3**: Endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, Region `auto`, Force path style ✓, ומפתחות R2\n3. בצומת **Config** ממלאים **R2_PUBLIC_BASE** (כתובת ה-r2.dev)\n4. בוחרים את ה-Credential בצומת **Upload to R2**"
+      }
+    },
+    {
+      "id": "c170a927-ce7f-4fdc-be7c-b2e1f742f7c2",
+      "name": "Upload Media",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -100
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gilos/media/upload",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
         }
       },
-      {
-        "id": "c170a927-ce7f-4fdc-be7c-b2e1f742f7c2",
-        "name": "Upload Media",
-        "type": "n8n-nodes-base.webhook",
-        "typeVersion": 2,
-        "position": [
-          0,
-          -100
-        ],
-        "parameters": {
-          "httpMethod": "POST",
-          "path": "gilos/media/upload",
-          "responseMode": "responseNode",
-          "options": {
-            "allowedOrigins": "*"
-          }
+      "webhookId": "f5254106-54f6-428b-bf81-261e3239d37f"
+    },
+    {
+      "id": "018aa28f-5a59-4024-beb4-3e53ac4aea71",
+      "name": "List Media",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        150
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "gilos/media",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "9441aa3d-0e6f-424e-b7c6-ec9473bbfb15"
+    },
+    {
+      "id": "39c261e5-cbcd-4d01-a9e0-c264719f093a",
+      "name": "route=upload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        -100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3342000a-6974-4f80-94d9-23d7960d2323",
+              "name": "route",
+              "value": "upload",
+              "type": "string"
+            }
+          ]
         },
-        "webhookId": "f5254106-54f6-428b-bf81-261e3239d37f"
-      },
-      {
-        "id": "018aa28f-5a59-4024-beb4-3e53ac4aea71",
-        "name": "List Media",
-        "type": "n8n-nodes-base.webhook",
-        "typeVersion": 2,
-        "position": [
-          0,
-          150
-        ],
-        "parameters": {
-          "httpMethod": "GET",
-          "path": "gilos/media",
-          "responseMode": "responseNode",
-          "options": {
-            "allowedOrigins": "*"
-          }
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "18b2a86f-cf6a-47b7-bffa-2872b0900c3c",
+      "name": "route=list",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        150
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "45f11a75-0e76-4768-b0e0-e1ac2b013069",
+              "name": "route",
+              "value": "list",
+              "type": "string"
+            }
+          ]
         },
-        "webhookId": "9441aa3d-0e6f-424e-b7c6-ec9473bbfb15"
-      },
-      {
-        "id": "39c261e5-cbcd-4d01-a9e0-c264719f093a",
-        "name": "route=upload",
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.4,
-        "position": [
-          200,
-          -100
-        ],
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "3342000a-6974-4f80-94d9-23d7960d2323",
-                "name": "route",
-                "value": "upload",
-                "type": "string"
-              }
-            ]
-          },
-          "includeOtherFields": true,
-          "options": {}
-        }
-      },
-      {
-        "id": "18b2a86f-cf6a-47b7-bffa-2872b0900c3c",
-        "name": "route=list",
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.4,
-        "position": [
-          200,
-          150
-        ],
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "45f11a75-0e76-4768-b0e0-e1ac2b013069",
-                "name": "route",
-                "value": "list",
-                "type": "string"
-              }
-            ]
-          },
-          "includeOtherFields": true,
-          "options": {}
-        }
-      },
-      {
-        "id": "bc370034-3ca9-41b5-8f38-ca94f1ce9f6f",
-        "name": "Config",
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.4,
-        "position": [
-          420,
-          0
-        ],
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "a52b91b9-47dc-4b24-93bd-46a7b2ccf0a7",
-                "name": "R2_BUCKET",
-                "value": "gilos-media",
-                "type": "string"
-              },
-              {
-                "id": "48c34b86-2b23-469a-bd60-74753e4486d2",
-                "name": "R2_PUBLIC_BASE",
-                "value": "https://pub-0c228ee8eb73410da1d3634c380f7b0d.r2.dev",
-                "type": "string"
-              }
-            ]
-          },
-          "includeOtherFields": true,
-          "options": {}
-        }
-      },
-      {
-        "id": "8b7fccc3-e1d7-4242-bf39-b3dec5102c32",
-        "name": "Route",
-        "type": "n8n-nodes-base.switch",
-        "typeVersion": 3.2,
-        "position": [
-          640,
-          0
-        ],
-        "parameters": {
-          "rules": {
-            "values": [
-              {
-                "conditions": {
-                  "options": {
-                    "caseSensitive": true,
-                    "leftValue": "",
-                    "typeValidation": "strict",
-                    "version": 2
-                  },
-                  "conditions": [
-                    {
-                      "id": "e4d2b625-29c1-4bc9-9397-d67c9d1f4b24",
-                      "leftValue": "={{ $json.route }}",
-                      "rightValue": "upload",
-                      "operator": {
-                        "type": "string",
-                        "operation": "equals"
-                      }
-                    }
-                  ],
-                  "combinator": "and"
-                },
-                "renameOutput": true,
-                "outputKey": "upload"
-              },
-              {
-                "conditions": {
-                  "options": {
-                    "caseSensitive": true,
-                    "leftValue": "",
-                    "typeValidation": "strict",
-                    "version": 2
-                  },
-                  "conditions": [
-                    {
-                      "id": "a0540187-ec08-4760-9b8d-3146cd76388e",
-                      "leftValue": "={{ $json.route }}",
-                      "rightValue": "list",
-                      "operator": {
-                        "type": "string",
-                        "operation": "equals"
-                      }
-                    }
-                  ],
-                  "combinator": "and"
-                },
-                "renameOutput": true,
-                "outputKey": "list"
-              }
-            ]
-          },
-          "options": {}
-        }
-      },
-      {
-        "id": "17dd9762-aea1-4d02-9b14-8fbcc1d5f7e9",
-        "name": "Prepare File",
-        "type": "n8n-nodes-base.code",
-        "typeVersion": 2,
-        "position": [
-          880,
-          -100
-        ],
-        "parameters": {
-          "jsCode": "const item = $input.first();\nconst j = item.json;\nconst userId = String((j.body && j.body.user_id) || '').replace(/[^A-Za-z0-9_-]/g, '');\nif (!userId || userId.startsWith('guest')) throw new Error('רק משתמש רשום יכול להעלות מדיה');\nif (!j.R2_PUBLIC_BASE) throw new Error('בנק המדיה עוד לא חובר ל-Cloudflare (Config ← R2_PUBLIC_BASE)');\nconst bin = item.binary || {};\nconst k = Object.keys(bin)[0];\nif (!k) throw new Error('לא התקבל קובץ');\nconst f = bin[k];\nconst mime = f.mimeType || '';\nconst kind = mime.startsWith('video') ? 'video' : mime.startsWith('image') ? 'image' : 'other';\nif (kind === 'other') throw new Error('אפשר להעלות רק תמונות וסרטונים');\nconst safe = (f.fileName || 'file').replace(/[^A-Za-z0-9._-]/g, '_').slice(-60);\nconst fileName = Date.now() + '-' + safe;\nconst folder = 'users/' + userId;\nreturn [{ json: { user_id: userId, fileName, folder, key: folder + '/' + fileName, name: f.fileName || safe, kind, size: String(f.fileSize || ''),\n  bucket: j.R2_BUCKET, url: j.R2_PUBLIC_BASE.replace(/\\/$/, '') + '/' + folder + '/' + fileName }, binary: { data: f } }];"
-        },
-        "onError": "continueErrorOutput"
-      },
-      {
-        "id": "451f4f28-d3ff-4f81-9219-4c44937de91e",
-        "name": "Upload to R2",
-        "type": "n8n-nodes-base.s3",
-        "typeVersion": 1,
-        "position": [
-          1100,
-          -100
-        ],
-        "parameters": {
-          "resource": "file",
-          "operation": "upload",
-          "bucketName": "={{ $json.bucket }}",
-          "fileName": "={{ $json.fileName }}",
-          "binaryData": true,
-          "binaryPropertyName": "data",
-          "additionalFields": {
-            "parentFolderKey": "={{ $json.folder }}"
-          }
-        },
-        "credentials": {
-          "s3": {
-            "id": "dOKQs5KiWOdpQJkb",
-            "name": "Cloudflare R2 (GILOS)"
-          }
-        }
-      },
-      {
-        "id": "923ecaa8-f8d6-456e-b2ae-f39bd6f1db77",
-        "name": "Save Media",
-        "type": "n8n-nodes-base.dataTable",
-        "typeVersion": 1.1,
-        "position": [
-          1320,
-          -100
-        ],
-        "parameters": {
-          "resource": "row",
-          "operation": "insert",
-          "dataTableId": {
-            "__rl": true,
-            "value": "uWo4pDEBCfcPw9Vq",
-            "mode": "id"
-          },
-          "columns": {
-            "mappingMode": "defineBelow",
-            "value": {
-              "user_id": "={{ $('Prepare File').first().json.user_id }}",
-              "key": "={{ $('Prepare File').first().json.key }}",
-              "url": "={{ $('Prepare File').first().json.url }}",
-              "kind": "={{ $('Prepare File').first().json.kind }}",
-              "name": "={{ $('Prepare File').first().json.name }}",
-              "size": "={{ $('Prepare File').first().json.size }}",
-              "created_at": "={{ $now.toISO() }}"
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "bc370034-3ca9-41b5-8f38-ca94f1ce9f6f",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        420,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a52b91b9-47dc-4b24-93bd-46a7b2ccf0a7",
+              "name": "R2_BUCKET",
+              "value": "gilos-media",
+              "type": "string"
             },
-            "matchingColumns": [],
-            "schema": [
-              {
-                "id": "user_id",
-                "displayName": "user_id",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "key",
-                "displayName": "key",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "url",
-                "displayName": "url",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "kind",
-                "displayName": "kind",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "name",
-                "displayName": "name",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "size",
-                "displayName": "size",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "created_at",
-                "displayName": "created_at",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              }
-            ],
-            "attemptToConvertTypes": false,
-            "convertFieldsToString": false
-          },
-          "options": {}
-        }
-      },
-      {
-        "id": "09e8956f-0956-4d2d-b0ca-5f85267b865b",
-        "name": "Respond Uploaded",
-        "type": "n8n-nodes-base.respondToWebhook",
-        "typeVersion": 1.1,
-        "position": [
-          1540,
-          -100
-        ],
-        "parameters": {
-          "respondWith": "json",
-          "responseBody": "={{ JSON.stringify({ ok: true, url: $('Prepare File').first().json.url, kind: $('Prepare File').first().json.kind, name: $('Prepare File').first().json.name }) }}",
-          "options": {}
-        }
-      },
-      {
-        "id": "51415e04-8f9e-4c6d-b4fc-d239cf3e94e4",
-        "name": "Get User Media",
-        "type": "n8n-nodes-base.dataTable",
-        "typeVersion": 1.1,
-        "position": [
-          880,
-          150
-        ],
-        "parameters": {
-          "resource": "row",
-          "operation": "get",
-          "dataTableId": {
-            "__rl": true,
-            "value": "uWo4pDEBCfcPw9Vq",
-            "mode": "id"
-          },
-          "matchType": "allConditions",
-          "filters": {
-            "conditions": [
-              {
-                "keyName": "user_id",
-                "condition": "eq",
-                "keyValue": "={{ $json.query.user_id || '-' }}"
-              }
-            ]
-          },
-          "returnAll": true
+            {
+              "id": "48c34b86-2b23-469a-bd60-74753e4486d2",
+              "name": "R2_PUBLIC_BASE",
+              "value": "https://pub-0c228ee8eb73410da1d3634c380f7b0d.r2.dev",
+              "type": "string"
+            }
+          ]
         },
-        "alwaysOutputData": true
-      },
-      {
-        "id": "7d85a8fc-b93d-450f-8a3f-9c2b51acd898",
-        "name": "Build Media List",
-        "type": "n8n-nodes-base.code",
-        "typeVersion": 2,
-        "position": [
-          1100,
-          150
-        ],
-        "parameters": {
-          "jsCode": "const c = $('Config').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.url);\nrows.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));\nreturn [{ json: { ok: true, ready: !!c.R2_PUBLIC_BASE, media: rows.map(r => ({ url: r.url, kind: r.kind, name: r.name, created_at: r.created_at })) } }];"
-        }
-      },
-      {
-        "id": "58277804-a861-4858-9331-9e8e6b1e79dd",
-        "name": "Respond List",
-        "type": "n8n-nodes-base.respondToWebhook",
-        "typeVersion": 1.1,
-        "position": [
-          1320,
-          150
-        ],
-        "parameters": {
-          "respondWith": "firstIncomingItem",
-          "options": {}
-        }
-      },
-      {
-        "id": "43ee8998-2287-4fec-92fa-c6b31479ec45",
-        "name": "Upload Error",
-        "type": "n8n-nodes-base.respondToWebhook",
-        "typeVersion": 1.1,
-        "position": [
-          1100,
-          60
-        ],
-        "parameters": {
-          "respondWith": "json",
-          "responseBody": "={{ JSON.stringify({ ok: false, error: String(($json.error && $json.error.message) || $json.error || \"שגיאה\").replace(/ \\[line \\d+\\]/, \"\") }) }}",
-          "options": {
-            "responseCode": 400
-          }
-        }
-      }
-    ],
-    "connections": {
-      "Upload Media": {
-        "main": [
-          [
-            {
-              "node": "route=upload",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "List Media": {
-        "main": [
-          [
-            {
-              "node": "route=list",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "route=upload": {
-        "main": [
-          [
-            {
-              "node": "Config",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "route=list": {
-        "main": [
-          [
-            {
-              "node": "Config",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Config": {
-        "main": [
-          [
-            {
-              "node": "Route",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Route": {
-        "main": [
-          [
-            {
-              "node": "Prepare File",
-              "type": "main",
-              "index": 0
-            }
-          ],
-          [
-            {
-              "node": "Get User Media",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Prepare File": {
-        "main": [
-          [
-            {
-              "node": "Upload to R2",
-              "type": "main",
-              "index": 0
-            }
-          ],
-          [
-            {
-              "node": "Upload Error",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Upload to R2": {
-        "main": [
-          [
-            {
-              "node": "Save Media",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Save Media": {
-        "main": [
-          [
-            {
-              "node": "Respond Uploaded",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Get User Media": {
-        "main": [
-          [
-            {
-              "node": "Build Media List",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Build Media List": {
-        "main": [
-          [
-            {
-              "node": "Respond List",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
+        "includeOtherFields": true,
+        "options": {}
       }
     },
-    "settings": {
-      "executionOrder": "v1"
+    {
+      "id": "8b7fccc3-e1d7-4242-bf39-b3dec5102c32",
+      "name": "Route",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        640,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e4d2b625-29c1-4bc9-9397-d67c9d1f4b24",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "upload",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "upload"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a0540187-ec08-4760-9b8d-3146cd76388e",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "list"
+            }
+          ]
+        },
+        "options": {}
+      }
     },
-    "meta": null,
-    "nodeGroups": [],
-    "pinData": null,
-    "versionId": "8b4574d5-fa07-4e50-a995-e376130cce08",
-    "activeVersionId": "8b4574d5-fa07-4e50-a995-e376130cce08",
-    "versionCounter": 4,
-    "triggerCount": 2,
-    "sourceWorkflowId": null,
-    "tags": [],
-    "versionMetadata": {
-      "name": null,
-      "description": null
+    {
+      "id": "17dd9762-aea1-4d02-9b14-8fbcc1d5f7e9",
+      "name": "Prepare File",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst j = item.json;\nconst userId = String((j.body && j.body.user_id) || '').replace(/[^A-Za-z0-9_-]/g, '');\nif (!userId || userId.startsWith('guest')) throw new Error('רק משתמש רשום יכול להעלות מדיה');\nif (!j.R2_PUBLIC_BASE) throw new Error('בנק המדיה עוד לא חובר ל-Cloudflare (Config ← R2_PUBLIC_BASE)');\nconst bin = item.binary || {};\nconst k = Object.keys(bin)[0];\nif (!k) throw new Error('לא התקבל קובץ');\nconst f = bin[k];\nconst mime = f.mimeType || '';\nconst kind = mime.startsWith('video') ? 'video' : mime.startsWith('image') ? 'image' : 'other';\nif (kind === 'other') throw new Error('אפשר להעלות רק תמונות וסרטונים');\nconst safe = (f.fileName || 'file').replace(/[^A-Za-z0-9._-]/g, '_').slice(-60);\nconst fileName = Date.now() + '-' + safe;\nconst folder = 'users/' + userId;\nreturn [{ json: { user_id: userId, fileName, folder, key: folder + '/' + fileName, name: f.fileName || safe, kind, size: String(f.fileSize || ''),\n  bucket: j.R2_BUCKET, url: j.R2_PUBLIC_BASE.replace(/\\/$/, '') + '/' + folder + '/' + fileName }, binary: { data: f } }];"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "451f4f28-d3ff-4f81-9219-4c44937de91e",
+      "name": "Upload to R2",
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -100
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "bucketName": "={{ $json.bucket }}",
+        "fileName": "={{ $json.fileName }}",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "additionalFields": {
+          "parentFolderKey": "={{ $json.folder }}"
+        }
+      },
+      "credentials": {
+        "s3": {
+          "id": "dOKQs5KiWOdpQJkb",
+          "name": "Cloudflare R2 (GILOS)"
+        }
+      }
+    },
+    {
+      "id": "923ecaa8-f8d6-456e-b2ae-f39bd6f1db77",
+      "name": "Save Media",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        -100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "uWo4pDEBCfcPw9Vq",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('Prepare File').first().json.user_id }}",
+            "key": "={{ $('Prepare File').first().json.key }}",
+            "url": "={{ $('Prepare File').first().json.url }}",
+            "kind": "={{ $('Prepare File').first().json.kind }}",
+            "name": "={{ $('Prepare File').first().json.name }}",
+            "size": "={{ $('Prepare File').first().json.size }}",
+            "created_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "kind",
+              "displayName": "kind",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "size",
+              "displayName": "size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "09e8956f-0956-4d2d-b0ca-5f85267b865b",
+      "name": "Respond Uploaded",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        -100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, url: $('Prepare File').first().json.url, kind: $('Prepare File').first().json.kind, name: $('Prepare File').first().json.name }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "51415e04-8f9e-4c6d-b4fc-d239cf3e94e4",
+      "name": "Get User Media",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        150
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "uWo4pDEBCfcPw9Vq",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.query.user_id || '-' }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "7d85a8fc-b93d-450f-8a3f-9c2b51acd898",
+      "name": "Build Media List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        150
+      ],
+      "parameters": {
+        "jsCode": "const c = $('Config').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.url);\nrows.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));\nreturn [{ json: { ok: true, ready: !!c.R2_PUBLIC_BASE, media: rows.map(r => ({ url: r.url, kind: r.kind, name: r.name, created_at: r.created_at })) } }];"
+      }
+    },
+    {
+      "id": "58277804-a861-4858-9331-9e8e6b1e79dd",
+      "name": "Respond List",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        150
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    },
+    {
+      "id": "43ee8998-2287-4fec-92fa-c6b31479ec45",
+      "name": "Upload Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        60
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: String(($json.error && $json.error.message) || $json.error || \"שגיאה\").replace(/ \\[line \\d+\\]/, \"\") }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
     }
-  }
-]
+  ],
+  "connections": {
+    "Upload Media": {
+      "main": [
+        [
+          {
+            "node": "route=upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Media": {
+      "main": [
+        [
+          {
+            "node": "route=list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route=upload": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route=list": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Prepare File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get User Media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare File": {
+      "main": [
+        [
+          {
+            "node": "Upload to R2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upload Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to R2": {
+      "main": [
+        [
+          {
+            "node": "Save Media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Media": {
+      "main": [
+        [
+          {
+            "node": "Respond Uploaded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Media": {
+      "main": [
+        [
+          {
+            "node": "Build Media List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Media List": {
+      "main": [
+        [
+          {
+            "node": "Respond List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

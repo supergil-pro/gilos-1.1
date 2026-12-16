@@ -1,1263 +1,1243 @@
-[
-  {
-    "updatedAt": "2026-12-16T15:44:09.951Z",
-    "createdAt": "2026-12-16T13:06:01.794Z",
-    "id": "VzzMk9utSnDopR8w",
-    "name": "GILOS 4 – חיבור רשתות",
-    "description": null,
-    "active": true,
-    "isArchived": false,
-    "nodes": [
-      {
-        "parameters": {
-          "content": "## הגדרות חיבור אינסטגרם (Unified Login)\nבצומת **Config**:\n- **META_APP_ID** – כבר ממולא (GILOSPLUS)\n- **IG_CONFIG_ID** – כבר ממולא\n- **META_APP_SECRET** – מ-Meta: App settings ← בסיסי ← App secret\n- **PUBLIC_URL** – כתובת ה-HTTPS הציבורית של n8n (Cloudflare)\n\nב-Meta, תחת Instagram API ← API setup with Unified login ← Redirect URL, רושמים:\n`PUBLIC_URL/webhook/gilos/oauth/instagram/callback`",
-          "height": 280,
-          "width": 460
-        },
-        "id": "d9b5510c-f548-46b7-bcb1-c66772ff69e9",
-        "name": "הגדרות – מלא כאן",
-        "type": "n8n-nodes-base.stickyNote",
-        "typeVersion": 1,
-        "position": [
-          384,
-          -416
-        ]
+{
+  "name": "GILOS 4 – חיבור רשתות",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## הגדרות חיבור אינסטגרם (Unified Login)\nבצומת **Config**:\n- **META_APP_ID** – כבר ממולא (GILOSPLUS)\n- **IG_CONFIG_ID** – כבר ממולא\n- **META_APP_SECRET** – מ-Meta: App settings ← בסיסי ← App secret\n- **PUBLIC_URL** – כתובת ה-HTTPS הציבורית של n8n (Cloudflare)\n\nב-Meta, תחת Instagram API ← API setup with Unified login ← Redirect URL, רושמים:\n`PUBLIC_URL/webhook/gilos/oauth/instagram/callback`",
+        "height": 280,
+        "width": 460
       },
-      {
-        "parameters": {
-          "path": "gilos/connections",
-          "responseMode": "responseNode",
-          "options": {
-            "allowedOrigins": "*"
-          }
-        },
-        "id": "ef5a24bd-4698-47af-8ceb-e42689092273",
-        "name": "List Connections",
-        "type": "n8n-nodes-base.webhook",
-        "typeVersion": 2,
-        "position": [
-          0,
-          -192
-        ],
-        "webhookId": "820e2656-46e5-4656-881a-cee84280106c"
-      },
-      {
-        "parameters": {
-          "httpMethod": "POST",
-          "path": "gilos/connections/set",
-          "responseMode": "responseNode",
-          "options": {
-            "allowedOrigins": "*"
-          }
-        },
-        "id": "33302a62-8f4b-4cf7-bb4e-2a3d051e8a9f",
-        "name": "Set Connection",
-        "type": "n8n-nodes-base.webhook",
-        "typeVersion": 2,
-        "position": [
-          0,
-          0
-        ],
-        "webhookId": "05f27bec-962b-4450-8681-7a341cd796d1"
-      },
-      {
-        "parameters": {
-          "path": "gilos/oauth/instagram/start",
-          "responseMode": "responseNode",
-          "options": {
-            "allowedOrigins": "*"
-          }
-        },
-        "id": "63545b9f-afba-4397-bc21-db07b81ca030",
-        "name": "Instagram Start",
-        "type": "n8n-nodes-base.webhook",
-        "typeVersion": 2,
-        "position": [
-          0,
-          192
-        ],
-        "webhookId": "0e1e0a9e-3828-474d-bc9d-08fc20f7c821"
-      },
-      {
-        "parameters": {
-          "path": "gilos/oauth/instagram/callback",
-          "responseMode": "responseNode",
-          "options": {
-            "allowedOrigins": "*"
-          }
-        },
-        "id": "6ed4f273-009a-4ee6-ba33-3f9ef900894b",
-        "name": "Instagram Callback",
-        "type": "n8n-nodes-base.webhook",
-        "typeVersion": 2,
-        "position": [
-          0,
-          384
-        ],
-        "webhookId": "d458f4a4-78a4-4397-bbee-9890715ccb5a"
-      },
-      {
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "f42d024c-0153-4a0a-93e9-728796149979",
-                "name": "route",
-                "value": "list",
-                "type": "string"
-              }
-            ]
-          },
-          "includeOtherFields": true,
-          "options": {}
-        },
-        "id": "6ee8a27e-4d1e-48ad-a31a-d960fd1d2e77",
-        "name": "route=list",
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.4,
-        "position": [
-          224,
-          -192
-        ]
-      },
-      {
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "70c7d827-9738-4475-b79b-778f72a86f7e",
-                "name": "route",
-                "value": "set",
-                "type": "string"
-              }
-            ]
-          },
-          "includeOtherFields": true,
-          "options": {}
-        },
-        "id": "73da7c01-6e18-4f67-aff5-bc41dcce14e3",
-        "name": "route=set",
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.4,
-        "position": [
-          224,
-          0
-        ]
-      },
-      {
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "18e995fc-4d0e-4622-8022-92d0d777c360",
-                "name": "route",
-                "value": "start",
-                "type": "string"
-              }
-            ]
-          },
-          "includeOtherFields": true,
-          "options": {}
-        },
-        "id": "2154319c-5c6e-4048-9975-843a1f4a65cb",
-        "name": "route=start",
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.4,
-        "position": [
-          224,
-          192
-        ]
-      },
-      {
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "3ecb4615-faeb-459a-9ee2-eccde88e6abe",
-                "name": "route",
-                "value": "callback",
-                "type": "string"
-              }
-            ]
-          },
-          "includeOtherFields": true,
-          "options": {}
-        },
-        "id": "6fb0d840-e3a5-4a00-99cb-6e2bf659cac1",
-        "name": "route=callback",
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.4,
-        "position": [
-          224,
-          384
-        ]
-      },
-      {
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "5a085ae6-d858-432e-8b39-45e25c012178",
-                "name": "META_APP_ID",
-                "value": "30413711318228948",
-                "type": "string"
-              },
-              {
-                "id": "014dd27d-4e14-46cf-9412-595a6fcd878c",
-                "name": "META_APP_SECRET",
-                "value": "",
-                "type": "string"
-              },
-              {
-                "id": "a7004e54-0c22-465b-b7c3-13cbd0d388c8",
-                "name": "IG_CONFIG_ID",
-                "value": "2258317328399231",
-                "type": "string"
-              },
-              {
-                "id": "05dd9d16-1691-4df6-a328-a86a26a8cb23",
-                "name": "PUBLIC_URL",
-                "value": "https://cingular-margin-signature-twenty.trycloudflare.com",
-                "type": "string"
-              },
-              {
-                "id": "2c8ecd2f-2d89-488a-ab61-a230de805b32",
-                "name": "GRAPH_VERSION",
-                "value": "v26.0",
-                "type": "string"
-              }
-            ]
-          },
-          "includeOtherFields": true,
-          "options": {}
-        },
-        "id": "485f0af1-e0d3-4403-a9bf-706b7c8b8368",
-        "name": "Config",
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.4,
-        "position": [
-          448,
-          96
-        ]
-      },
-      {
-        "parameters": {
-          "rules": {
-            "values": [
-              {
-                "conditions": {
-                  "options": {
-                    "caseSensitive": true,
-                    "leftValue": "",
-                    "typeValidation": "strict",
-                    "version": 2
-                  },
-                  "conditions": [
-                    {
-                      "id": "2e8b5877-1f22-4f01-9d30-ff251207696b",
-                      "leftValue": "={{ $json.route }}",
-                      "rightValue": "list",
-                      "operator": {
-                        "type": "string",
-                        "operation": "equals"
-                      }
-                    }
-                  ],
-                  "combinator": "and"
-                },
-                "renameOutput": true,
-                "outputKey": "list"
-              },
-              {
-                "conditions": {
-                  "options": {
-                    "caseSensitive": true,
-                    "leftValue": "",
-                    "typeValidation": "strict",
-                    "version": 2
-                  },
-                  "conditions": [
-                    {
-                      "id": "6eb54c6a-2889-41c1-be7a-310b8d357874",
-                      "leftValue": "={{ $json.route }}",
-                      "rightValue": "set",
-                      "operator": {
-                        "type": "string",
-                        "operation": "equals"
-                      }
-                    }
-                  ],
-                  "combinator": "and"
-                },
-                "renameOutput": true,
-                "outputKey": "set"
-              },
-              {
-                "conditions": {
-                  "options": {
-                    "caseSensitive": true,
-                    "leftValue": "",
-                    "typeValidation": "strict",
-                    "version": 2
-                  },
-                  "conditions": [
-                    {
-                      "id": "f23a747a-28d6-4aa3-bddc-e0e9c607ca51",
-                      "leftValue": "={{ $json.route }}",
-                      "rightValue": "start",
-                      "operator": {
-                        "type": "string",
-                        "operation": "equals"
-                      }
-                    }
-                  ],
-                  "combinator": "and"
-                },
-                "renameOutput": true,
-                "outputKey": "start"
-              },
-              {
-                "conditions": {
-                  "options": {
-                    "caseSensitive": true,
-                    "leftValue": "",
-                    "typeValidation": "strict",
-                    "version": 2
-                  },
-                  "conditions": [
-                    {
-                      "id": "cb31292c-885a-455b-a23a-63e2152b5e30",
-                      "leftValue": "={{ $json.route }}",
-                      "rightValue": "callback",
-                      "operator": {
-                        "type": "string",
-                        "operation": "equals"
-                      }
-                    }
-                  ],
-                  "combinator": "and"
-                },
-                "renameOutput": true,
-                "outputKey": "callback"
-              }
-            ]
-          },
-          "options": {}
-        },
-        "id": "626e31bb-228d-40e4-aea0-cdbf0ecc78ac",
-        "name": "Route",
-        "type": "n8n-nodes-base.switch",
-        "typeVersion": 3.2,
-        "position": [
-          672,
-          64
-        ]
-      },
-      {
-        "parameters": {
-          "operation": "get",
-          "dataTableId": {
-            "__rl": true,
-            "value": "nwMIDTokGmndSl6R",
-            "mode": "id"
-          },
-          "matchType": "allConditions",
-          "filters": {
-            "conditions": [
-              {
-                "keyName": "user_id",
-                "keyValue": "={{ $json.query.user_id || '-' }}"
-              }
-            ]
-          },
-          "returnAll": true
-        },
-        "id": "fd47e8bb-9da4-48ba-82ce-fa3c48343d1f",
-        "name": "Get Connections",
-        "type": "n8n-nodes-base.dataTable",
-        "typeVersion": 1.1,
-        "position": [
-          896,
-          -192
-        ],
-        "alwaysOutputData": true
-      },
-      {
-        "parameters": {
-          "jsCode": "const c = $('Config').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.platform);\nreturn [{ json: {\n  ok: true,\n  instagram_ready: !!(c.META_APP_ID && c.META_APP_SECRET && c.IG_CONFIG_ID && c.PUBLIC_URL),\n  connections: rows.map(r => ({ platform: r.platform, status: r.status, username: r.username || null, account_type: r.account_type || null, connected_at: r.connected_at }))\n}}];"
-        },
-        "id": "fa308b93-78a9-4760-be61-cb689dd21323",
-        "name": "Build List",
-        "type": "n8n-nodes-base.code",
-        "typeVersion": 2,
-        "position": [
-          1120,
-          -192
-        ]
-      },
-      {
-        "parameters": {
-          "options": {}
-        },
-        "id": "b527cdf8-3c6e-4bd8-b6ec-da15f92c78bc",
-        "name": "Respond List",
-        "type": "n8n-nodes-base.respondToWebhook",
-        "typeVersion": 1.1,
-        "position": [
-          1344,
-          -192
-        ]
-      },
-      {
-        "parameters": {
-          "operation": "upsert",
-          "dataTableId": {
-            "__rl": true,
-            "value": "nwMIDTokGmndSl6R",
-            "mode": "id"
-          },
-          "matchType": "allConditions",
-          "filters": {
-            "conditions": [
-              {
-                "keyName": "user_id",
-                "keyValue": "={{ $json.body.user_id }}"
-              },
-              {
-                "keyName": "platform",
-                "keyValue": "={{ $json.body.platform }}"
-              }
-            ]
-          },
-          "columns": {
-            "mappingMode": "defineBelow",
-            "value": {
-              "user_id": "={{ $json.body.user_id }}",
-              "platform": "={{ $json.body.platform }}",
-              "status": "={{ $json.body.status }}",
-              "connected_at": "={{ $now.toISO() }}"
-            },
-            "matchingColumns": [],
-            "schema": [
-              {
-                "id": "user_id",
-                "displayName": "user_id",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "platform",
-                "displayName": "platform",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "status",
-                "displayName": "status",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "username",
-                "displayName": "username",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": true
-              },
-              {
-                "id": "ig_user_id",
-                "displayName": "ig_user_id",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": true
-              },
-              {
-                "id": "account_type",
-                "displayName": "account_type",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": true
-              },
-              {
-                "id": "access_token",
-                "displayName": "access_token",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": true
-              },
-              {
-                "id": "token_expires_at",
-                "displayName": "token_expires_at",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": true
-              },
-              {
-                "id": "connected_at",
-                "displayName": "connected_at",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              }
-            ],
-            "attemptToConvertTypes": false,
-            "convertFieldsToString": false
-          },
-          "options": {}
-        },
-        "id": "1aeba615-38af-404b-97cf-9f1a50a6fc2c",
-        "name": "Save Connection",
-        "type": "n8n-nodes-base.dataTable",
-        "typeVersion": 1.1,
-        "position": [
-          896,
-          0
-        ]
-      },
-      {
-        "parameters": {
-          "respondWith": "json",
-          "responseBody": "={\"ok\":true}",
-          "options": {}
-        },
-        "id": "2f518d14-8cb6-49cb-9eff-2ae7905aa829",
-        "name": "Respond Set",
-        "type": "n8n-nodes-base.respondToWebhook",
-        "typeVersion": 1.1,
-        "position": [
-          1120,
-          0
-        ]
-      },
-      {
-        "parameters": {
-          "jsCode": "const c = $input.first().json;\nconst state = c.query.state || '';\nif (!(c.META_APP_ID && c.META_APP_SECRET && c.IG_CONFIG_ID && c.PUBLIC_URL)) {\n  return [{ json: { ready: false, html: \"<!doctype html><html lang=\\\"he\\\" dir=\\\"rtl\\\"><head><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><title>GILOS</title></head><body style=\\\"margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px\\\"><div><h1 style=\\\"color:#FFE600\\\">החיבור לאינסטגרם עוד לא הוגדר</h1><p style=\\\"color:#C8C8D4;font-size:17px\\\">מנהל המערכת צריך למלא את פרטי אפליקציית Meta ב-n8n (workflow 4 ← Config).</p><p><a style=\\\"color:#00E5FF\\\" href=\\\"/webhook/gilos/app\\\">חזרה ל-GILOS</a></p></div></body></html>\" } }];\n}\nconst redirect = c.PUBLIC_URL.replace(/\\/$/, '') + '/webhook/gilos/oauth/instagram/callback';\nconst url = 'https://www.facebook.com/' + c.GRAPH_VERSION + '/dialog/oauth?client_id=' + encodeURIComponent(c.META_APP_ID)\n  + '&config_id=' + encodeURIComponent(c.IG_CONFIG_ID)\n  + '&redirect_uri=' + encodeURIComponent(redirect)\n  + '&response_type=code&override_default_response_type=true'\n  + '&state=' + encodeURIComponent(state);\nreturn [{ json: { ready: true, url } }];"
-        },
-        "id": "5c64debf-7d13-45c9-8ae0-7874914dd46b",
-        "name": "Build Auth URL",
-        "type": "n8n-nodes-base.code",
-        "typeVersion": 2,
-        "position": [
-          896,
-          192
-        ]
-      },
-      {
-        "parameters": {
-          "conditions": {
-            "options": {
-              "caseSensitive": true,
-              "leftValue": "",
-              "typeValidation": "loose",
-              "version": 2
-            },
-            "conditions": [
-              {
-                "id": "e2aac801-b72f-4f74-b74d-b5fcc12b7bd1",
-                "leftValue": "={{ $json.ready }}",
-                "rightValue": "",
-                "operator": {
-                  "type": "boolean",
-                  "operation": "true",
-                  "singleValue": true
-                }
-              }
-            ],
-            "combinator": "and"
-          },
-          "options": {}
-        },
-        "id": "e7bf5d58-3276-46e1-ab43-c0caccf7074f",
-        "name": "Ready?",
-        "type": "n8n-nodes-base.if",
-        "typeVersion": 2.2,
-        "position": [
-          1120,
-          192
-        ]
-      },
-      {
-        "parameters": {
-          "respondWith": "redirect",
-          "redirectURL": "={{ $json.url }}",
-          "options": {}
-        },
-        "id": "bae7775f-d0c2-4e86-90df-8cbced5cfbce",
-        "name": "Go to Instagram",
-        "type": "n8n-nodes-base.respondToWebhook",
-        "typeVersion": 1.1,
-        "position": [
-          1344,
-          96
-        ]
-      },
-      {
-        "parameters": {
-          "respondWith": "text",
-          "responseBody": "={{ $json.html }}",
-          "options": {
-            "responseCode": 200,
-            "responseHeaders": {
-              "entries": [
-                {
-                  "name": "Content-Type",
-                  "value": "text/html; charset=utf-8"
-                }
-              ]
-            }
-          }
-        },
-        "id": "db259049-596e-4e1b-9024-04137b8632be",
-        "name": "Not Configured",
-        "type": "n8n-nodes-base.respondToWebhook",
-        "typeVersion": 1.1,
-        "position": [
-          1344,
-          288
-        ]
-      },
-      {
-        "parameters": {
-          "jsCode": "const c = $input.first().json;\nconst q = c.query || {};\nlet user = null;\ntry { user = JSON.parse(Buffer.from(decodeURIComponent(q.state || ''), 'base64').toString('utf8')); } catch (e) {}\nconst code = (q.code || '').replace(/#_$/, '');\nreturn [{ json: { ok: !!(code && user && user.user_id), code, user, state: q.state || '', error: q.error_description || q.error || '',\n  META_APP_ID: c.META_APP_ID, META_APP_SECRET: c.META_APP_SECRET, GRAPH_VERSION: c.GRAPH_VERSION,\n  redirect_uri: (c.PUBLIC_URL || '').replace(/\\/$/, '') + '/webhook/gilos/oauth/instagram/callback' } }];"
-        },
-        "id": "c59584ad-0b17-43f8-b382-7140789887dc",
-        "name": "Parse Callback",
-        "type": "n8n-nodes-base.code",
-        "typeVersion": 2,
-        "position": [
-          896,
-          576
-        ]
-      },
-      {
-        "parameters": {
-          "conditions": {
-            "options": {
-              "caseSensitive": true,
-              "leftValue": "",
-              "typeValidation": "loose",
-              "version": 2
-            },
-            "conditions": [
-              {
-                "id": "407ebf5f-ecf9-470d-8fb3-2dbad7b60389",
-                "leftValue": "={{ $json.ok }}",
-                "rightValue": "",
-                "operator": {
-                  "type": "boolean",
-                  "operation": "true",
-                  "singleValue": true
-                }
-              }
-            ],
-            "combinator": "and"
-          },
-          "options": {}
-        },
-        "id": "60b15401-dde6-4918-ba6b-f7caa7889869",
-        "name": "Approved?",
-        "type": "n8n-nodes-base.if",
-        "typeVersion": 2.2,
-        "position": [
-          1120,
-          576
-        ]
-      },
-      {
-        "parameters": {
-          "url": "={{ 'https://graph.facebook.com/' + $json.GRAPH_VERSION + '/oauth/access_token' }}",
-          "sendQuery": true,
-          "queryParameters": {
-            "parameters": [
-              {
-                "name": "client_id",
-                "value": "={{ $json.META_APP_ID }}"
-              },
-              {
-                "name": "client_secret",
-                "value": "={{ $json.META_APP_SECRET }}"
-              },
-              {
-                "name": "redirect_uri",
-                "value": "={{ $json.redirect_uri }}"
-              },
-              {
-                "name": "code",
-                "value": "={{ $json.code }}"
-              }
-            ]
-          },
-          "options": {}
-        },
-        "id": "0d47c385-578b-4c26-a2c5-ca98fa4cef85",
-        "name": "Code → System User Token",
-        "type": "n8n-nodes-base.httpRequest",
-        "typeVersion": 4.2,
-        "position": [
-          1344,
-          480
-        ]
-      },
-      {
-        "parameters": {
-          "url": "={{ 'https://graph.facebook.com/' + $('Parse Callback').first().json.GRAPH_VERSION + '/me/assigned_instagram_accounts' }}",
-          "sendQuery": true,
-          "queryParameters": {
-            "parameters": [
-              {
-                "name": "fields",
-                "value": "id,username"
-              },
-              {
-                "name": "access_token",
-                "value": "={{ $json.access_token }}"
-              }
-            ]
-          },
-          "options": {}
-        },
-        "id": "ad0e9393-79d1-42ec-9ecc-3c9d9309878d",
-        "name": "Get Instagram Accounts",
-        "type": "n8n-nodes-base.httpRequest",
-        "typeVersion": 4.2,
-        "position": [
-          1568,
-          480
-        ]
-      },
-      {
-        "parameters": {
-          "jsCode": "const acc = (($input.first().json.data) || [])[0];\nif (!acc) throw new Error('לא נבחר חשבון אינסטגרם בזמן ההתחברות');\nreturn [{ json: { username: acc.username, user_id: acc.id, account_type: 'professional' } }];"
-        },
-        "id": "1bb443ae-7f97-4593-af4f-787e0e3f5ffc",
-        "name": "Pick Account",
-        "type": "n8n-nodes-base.code",
-        "typeVersion": 2,
-        "position": [
-          1792,
-          480
-        ]
-      },
-      {
-        "parameters": {
-          "operation": "upsert",
-          "dataTableId": {
-            "__rl": true,
-            "value": "nwMIDTokGmndSl6R",
-            "mode": "id"
-          },
-          "matchType": "allConditions",
-          "filters": {
-            "conditions": [
-              {
-                "keyName": "user_id",
-                "keyValue": "={{ $('Parse Callback').first().json.user.user_id }}"
-              },
-              {
-                "keyName": "platform",
-                "keyValue": "Instagram"
-              }
-            ]
-          },
-          "columns": {
-            "mappingMode": "defineBelow",
-            "value": {
-              "user_id": "={{ $('Parse Callback').first().json.user.user_id }}",
-              "platform": "Instagram",
-              "status": "connected",
-              "username": "={{ $json.username }}",
-              "ig_user_id": "={{ $json.user_id }}",
-              "account_type": "={{ $json.account_type }}",
-              "access_token": "={{ $('Code → System User Token').first().json.access_token }}",
-              "token_expires_at": "never",
-              "connected_at": "={{ $now.toISO() }}"
-            },
-            "matchingColumns": [],
-            "schema": [
-              {
-                "id": "user_id",
-                "displayName": "user_id",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "platform",
-                "displayName": "platform",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "status",
-                "displayName": "status",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "username",
-                "displayName": "username",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "ig_user_id",
-                "displayName": "ig_user_id",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "account_type",
-                "displayName": "account_type",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "access_token",
-                "displayName": "access_token",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "token_expires_at",
-                "displayName": "token_expires_at",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              },
-              {
-                "id": "connected_at",
-                "displayName": "connected_at",
-                "required": false,
-                "defaultMatch": false,
-                "display": true,
-                "type": "string",
-                "canBeUsedToMatch": true,
-                "removed": false
-              }
-            ],
-            "attemptToConvertTypes": false,
-            "convertFieldsToString": false
-          },
-          "options": {}
-        },
-        "id": "77508db0-3f5b-48e1-8704-7e1ace125fda",
-        "name": "Save Instagram",
-        "type": "n8n-nodes-base.dataTable",
-        "typeVersion": 1.1,
-        "position": [
-          2016,
-          480
-        ]
-      },
-      {
-        "parameters": {
-          "respondWith": "redirect",
-          "redirectURL": "={{ $('Config').first().json.PUBLIC_URL.replace(/\\/$/, '') + '/webhook/gilos/app#u=' + $('Parse Callback').first().json.state + '&connected=Instagram' }}",
-          "options": {}
-        },
-        "id": "de5d0ad5-db09-4431-b024-1bb5965f3918",
-        "name": "Back to App",
-        "type": "n8n-nodes-base.respondToWebhook",
-        "typeVersion": 1.1,
-        "position": [
-          2240,
-          480
-        ]
-      },
-      {
-        "parameters": {
-          "jsCode": "const e = $input.first().json.error || 'החיבור בוטל או נכשל';\nreturn [{ json: { html: \"<!doctype html><html lang=\\\"he\\\" dir=\\\"rtl\\\"><head><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><title>GILOS</title></head><body style=\\\"margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px\\\"><div><h1 style=\\\"color:#FF6B8A\\\">החיבור לאינסטגרם לא הושלם</h1><p style=\\\"color:#C8C8D4;font-size:17px\\\">__MSG__</p><p><a style=\\\"color:#00E5FF\\\" href=\\\"/webhook/gilos/app\\\">חזרה ל-GILOS</a></p></div></body></html>\".replace('__MSG__', String(e).replace(/[<>&]/g, '')) } }];"
-        },
-        "id": "03c0d321-5b5c-44cd-8c26-e40b15c80bc0",
-        "name": "Build Error Page",
-        "type": "n8n-nodes-base.code",
-        "typeVersion": 2,
-        "position": [
-          1344,
-          672
-        ]
-      },
-      {
-        "parameters": {
-          "respondWith": "text",
-          "responseBody": "={{ $json.html }}",
-          "options": {
-            "responseCode": 400,
-            "responseHeaders": {
-              "entries": [
-                {
-                  "name": "Content-Type",
-                  "value": "text/html; charset=utf-8"
-                }
-              ]
-            }
-          }
-        },
-        "id": "ff81e541-2b7c-48b8-89ab-127e62d4cf50",
-        "name": "Respond Error",
-        "type": "n8n-nodes-base.respondToWebhook",
-        "typeVersion": 1.1,
-        "position": [
-          1568,
-          672
-        ]
-      }
-    ],
-    "connections": {
-      "List Connections": {
-        "main": [
-          [
-            {
-              "node": "route=list",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Set Connection": {
-        "main": [
-          [
-            {
-              "node": "route=set",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Instagram Start": {
-        "main": [
-          [
-            {
-              "node": "route=start",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Instagram Callback": {
-        "main": [
-          [
-            {
-              "node": "route=callback",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "route=list": {
-        "main": [
-          [
-            {
-              "node": "Config",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "route=set": {
-        "main": [
-          [
-            {
-              "node": "Config",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "route=start": {
-        "main": [
-          [
-            {
-              "node": "Config",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "route=callback": {
-        "main": [
-          [
-            {
-              "node": "Config",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Config": {
-        "main": [
-          [
-            {
-              "node": "Route",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Route": {
-        "main": [
-          [
-            {
-              "node": "Get Connections",
-              "type": "main",
-              "index": 0
-            }
-          ],
-          [
-            {
-              "node": "Save Connection",
-              "type": "main",
-              "index": 0
-            }
-          ],
-          [
-            {
-              "node": "Build Auth URL",
-              "type": "main",
-              "index": 0
-            }
-          ],
-          [
-            {
-              "node": "Parse Callback",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Get Connections": {
-        "main": [
-          [
-            {
-              "node": "Build List",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Build List": {
-        "main": [
-          [
-            {
-              "node": "Respond List",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Save Connection": {
-        "main": [
-          [
-            {
-              "node": "Respond Set",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Build Auth URL": {
-        "main": [
-          [
-            {
-              "node": "Ready?",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Ready?": {
-        "main": [
-          [
-            {
-              "node": "Go to Instagram",
-              "type": "main",
-              "index": 0
-            }
-          ],
-          [
-            {
-              "node": "Not Configured",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Parse Callback": {
-        "main": [
-          [
-            {
-              "node": "Approved?",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Approved?": {
-        "main": [
-          [
-            {
-              "node": "Code → System User Token",
-              "type": "main",
-              "index": 0
-            }
-          ],
-          [
-            {
-              "node": "Build Error Page",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Code → System User Token": {
-        "main": [
-          [
-            {
-              "node": "Get Instagram Accounts",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Get Instagram Accounts": {
-        "main": [
-          [
-            {
-              "node": "Pick Account",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Pick Account": {
-        "main": [
-          [
-            {
-              "node": "Save Instagram",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Save Instagram": {
-        "main": [
-          [
-            {
-              "node": "Back to App",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Build Error Page": {
-        "main": [
-          [
-            {
-              "node": "Respond Error",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      }
+      "id": "d9b5510c-f548-46b7-bcb1-c66772ff69e9",
+      "name": "הגדרות – מלא כאן",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -416
+      ]
     },
-    "settings": {
-      "executionOrder": "v1",
-      "binaryMode": "separate"
+    {
+      "parameters": {
+        "path": "gilos/connections",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "ef5a24bd-4698-47af-8ceb-e42689092273",
+      "name": "List Connections",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -192
+      ],
+      "webhookId": "820e2656-46e5-4656-881a-cee84280106c"
     },
-    "meta": null,
-    "nodeGroups": [],
-    "pinData": {},
-    "versionId": "135d9801-6f98-49d0-9211-869daf392639",
-    "activeVersionId": "135d9801-6f98-49d0-9211-869daf392639",
-    "versionCounter": 9,
-    "triggerCount": 4,
-    "sourceWorkflowId": null,
-    "tags": [],
-    "versionMetadata": {
-      "name": null,
-      "description": null
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gilos/connections/set",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "33302a62-8f4b-4cf7-bb4e-2a3d051e8a9f",
+      "name": "Set Connection",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "05f27bec-962b-4450-8681-7a341cd796d1"
+    },
+    {
+      "parameters": {
+        "path": "gilos/oauth/instagram/start",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "63545b9f-afba-4397-bc21-db07b81ca030",
+      "name": "Instagram Start",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        192
+      ],
+      "webhookId": "0e1e0a9e-3828-474d-bc9d-08fc20f7c821"
+    },
+    {
+      "parameters": {
+        "path": "gilos/oauth/instagram/callback",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "6ed4f273-009a-4ee6-ba33-3f9ef900894b",
+      "name": "Instagram Callback",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        384
+      ],
+      "webhookId": "d458f4a4-78a4-4397-bbee-9890715ccb5a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f42d024c-0153-4a0a-93e9-728796149979",
+              "name": "route",
+              "value": "list",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6ee8a27e-4d1e-48ad-a31a-d960fd1d2e77",
+      "name": "route=list",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70c7d827-9738-4475-b79b-778f72a86f7e",
+              "name": "route",
+              "value": "set",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "73da7c01-6e18-4f67-aff5-bc41dcce14e3",
+      "name": "route=set",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18e995fc-4d0e-4622-8022-92d0d777c360",
+              "name": "route",
+              "value": "start",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2154319c-5c6e-4048-9975-843a1f4a65cb",
+      "name": "route=start",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3ecb4615-faeb-459a-9ee2-eccde88e6abe",
+              "name": "route",
+              "value": "callback",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6fb0d840-e3a5-4a00-99cb-6e2bf659cac1",
+      "name": "route=callback",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5a085ae6-d858-432e-8b39-45e25c012178",
+              "name": "META_APP_ID",
+              "value": "30413711318228948",
+              "type": "string"
+            },
+            {
+              "id": "014dd27d-4e14-46cf-9412-595a6fcd878c",
+              "name": "META_APP_SECRET",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a7004e54-0c22-465b-b7c3-13cbd0d388c8",
+              "name": "IG_CONFIG_ID",
+              "value": "2258317328399231",
+              "type": "string"
+            },
+            {
+              "id": "05dd9d16-1691-4df6-a328-a86a26a8cb23",
+              "name": "PUBLIC_URL",
+              "value": "https://YOUR-NAME.app.n8n.cloud",
+              "type": "string"
+            },
+            {
+              "id": "2c8ecd2f-2d89-488a-ab61-a230de805b32",
+              "name": "GRAPH_VERSION",
+              "value": "v26.0",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "485f0af1-e0d3-4403-a9bf-706b7c8b8368",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2e8b5877-1f22-4f01-9d30-ff251207696b",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "list"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6eb54c6a-2889-41c1-be7a-310b8d357874",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "set",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "set"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f23a747a-28d6-4aa3-bddc-e0e9c607ca51",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cb31292c-885a-455b-a23a-63e2152b5e30",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "callback",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "callback"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "626e31bb-228d-40e4-aea0-cdbf0ecc78ac",
+      "name": "Route",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "nwMIDTokGmndSl6R",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "keyValue": "={{ $json.query.user_id || '-' }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "fd47e8bb-9da4-48ba-82ce-fa3c48343d1f",
+      "name": "Get Connections",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        -192
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Config').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.platform);\nreturn [{ json: {\n  ok: true,\n  instagram_ready: !!(c.META_APP_ID && c.META_APP_SECRET && c.IG_CONFIG_ID && c.PUBLIC_URL),\n  connections: rows.map(r => ({ platform: r.platform, status: r.status, username: r.username || null, account_type: r.account_type || null, connected_at: r.connected_at }))\n}}];"
+      },
+      "id": "fa308b93-78a9-4760-be61-cb689dd21323",
+      "name": "Build List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b527cdf8-3c6e-4bd8-b6ec-da15f92c78bc",
+      "name": "Respond List",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "nwMIDTokGmndSl6R",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "keyValue": "={{ $json.body.user_id }}"
+            },
+            {
+              "keyName": "platform",
+              "keyValue": "={{ $json.body.platform }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $json.body.user_id }}",
+            "platform": "={{ $json.body.platform }}",
+            "status": "={{ $json.body.status }}",
+            "connected_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ig_user_id",
+              "displayName": "ig_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "account_type",
+              "displayName": "account_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "access_token",
+              "displayName": "access_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "token_expires_at",
+              "displayName": "token_expires_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "connected_at",
+              "displayName": "connected_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "1aeba615-38af-404b-97cf-9f1a50a6fc2c",
+      "name": "Save Connection",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\":true}",
+        "options": {}
+      },
+      "id": "2f518d14-8cb6-49cb-9eff-2ae7905aa829",
+      "name": "Respond Set",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $input.first().json;\nconst state = c.query.state || '';\nif (!(c.META_APP_ID && c.META_APP_SECRET && c.IG_CONFIG_ID && c.PUBLIC_URL)) {\n  return [{ json: { ready: false, html: \"<!doctype html><html lang=\\\"he\\\" dir=\\\"rtl\\\"><head><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><title>GILOS</title></head><body style=\\\"margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px\\\"><div><h1 style=\\\"color:#FFE600\\\">החיבור לאינסטגרם עוד לא הוגדר</h1><p style=\\\"color:#C8C8D4;font-size:17px\\\">מנהל המערכת צריך למלא את פרטי אפליקציית Meta ב-n8n (workflow 4 ← Config).</p><p><a style=\\\"color:#00E5FF\\\" href=\\\"/webhook/gilos/app\\\">חזרה ל-GILOS</a></p></div></body></html>\" } }];\n}\nconst redirect = c.PUBLIC_URL.replace(/\\/$/, '') + '/webhook/gilos/oauth/instagram/callback';\nconst url = 'https://www.facebook.com/' + c.GRAPH_VERSION + '/dialog/oauth?client_id=' + encodeURIComponent(c.META_APP_ID)\n  + '&config_id=' + encodeURIComponent(c.IG_CONFIG_ID)\n  + '&redirect_uri=' + encodeURIComponent(redirect)\n  + '&response_type=code&override_default_response_type=true'\n  + '&state=' + encodeURIComponent(state);\nreturn [{ json: { ready: true, url } }];"
+      },
+      "id": "5c64debf-7d13-45c9-8ae0-7874914dd46b",
+      "name": "Build Auth URL",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e2aac801-b72f-4f74-b74d-b5fcc12b7bd1",
+              "leftValue": "={{ $json.ready }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e7bf5d58-3276-46e1-ab43-c0caccf7074f",
+      "name": "Ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ $json.url }}",
+        "options": {}
+      },
+      "id": "bae7775f-d0c2-4e86-90df-8cbced5cfbce",
+      "name": "Go to Instagram",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "db259049-596e-4e1b-9024-04137b8632be",
+      "name": "Not Configured",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $input.first().json;\nconst q = c.query || {};\nlet user = null;\ntry { user = JSON.parse(Buffer.from(decodeURIComponent(q.state || ''), 'base64').toString('utf8')); } catch (e) {}\nconst code = (q.code || '').replace(/#_$/, '');\nreturn [{ json: { ok: !!(code && user && user.user_id), code, user, state: q.state || '', error: q.error_description || q.error || '',\n  META_APP_ID: c.META_APP_ID, META_APP_SECRET: c.META_APP_SECRET, GRAPH_VERSION: c.GRAPH_VERSION,\n  redirect_uri: (c.PUBLIC_URL || '').replace(/\\/$/, '') + '/webhook/gilos/oauth/instagram/callback' } }];"
+      },
+      "id": "c59584ad-0b17-43f8-b382-7140789887dc",
+      "name": "Parse Callback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "407ebf5f-ecf9-470d-8fb3-2dbad7b60389",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "60b15401-dde6-4918-ba6b-f7caa7889869",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://graph.facebook.com/' + $json.GRAPH_VERSION + '/oauth/access_token' }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "client_id",
+              "value": "={{ $json.META_APP_ID }}"
+            },
+            {
+              "name": "client_secret",
+              "value": "={{ $json.META_APP_SECRET }}"
+            },
+            {
+              "name": "redirect_uri",
+              "value": "={{ $json.redirect_uri }}"
+            },
+            {
+              "name": "code",
+              "value": "={{ $json.code }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d47c385-578b-4c26-a2c5-ca98fa4cef85",
+      "name": "Code → System User Token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://graph.facebook.com/' + $('Parse Callback').first().json.GRAPH_VERSION + '/me/assigned_instagram_accounts' }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "id,username"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ad0e9393-79d1-42ec-9ecc-3c9d9309878d",
+      "name": "Get Instagram Accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const acc = (($input.first().json.data) || [])[0];\nif (!acc) throw new Error('לא נבחר חשבון אינסטגרם בזמן ההתחברות');\nreturn [{ json: { username: acc.username, user_id: acc.id, account_type: 'professional' } }];"
+      },
+      "id": "1bb443ae-7f97-4593-af4f-787e0e3f5ffc",
+      "name": "Pick Account",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "nwMIDTokGmndSl6R",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "keyValue": "={{ $('Parse Callback').first().json.user.user_id }}"
+            },
+            {
+              "keyName": "platform",
+              "keyValue": "Instagram"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('Parse Callback').first().json.user.user_id }}",
+            "platform": "Instagram",
+            "status": "connected",
+            "username": "={{ $json.username }}",
+            "ig_user_id": "={{ $json.user_id }}",
+            "account_type": "={{ $json.account_type }}",
+            "access_token": "={{ $('Code → System User Token').first().json.access_token }}",
+            "token_expires_at": "never",
+            "connected_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ig_user_id",
+              "displayName": "ig_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "account_type",
+              "displayName": "account_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "access_token",
+              "displayName": "access_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "token_expires_at",
+              "displayName": "token_expires_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "connected_at",
+              "displayName": "connected_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "77508db0-3f5b-48e1-8704-7e1ace125fda",
+      "name": "Save Instagram",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ $('Config').first().json.PUBLIC_URL.replace(/\\/$/, '') + '/webhook/gilos/app#u=' + $('Parse Callback').first().json.state + '&connected=Instagram' }}",
+        "options": {}
+      },
+      "id": "de5d0ad5-db09-4431-b024-1bb5965f3918",
+      "name": "Back to App",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json.error || 'החיבור בוטל או נכשל';\nreturn [{ json: { html: \"<!doctype html><html lang=\\\"he\\\" dir=\\\"rtl\\\"><head><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><title>GILOS</title></head><body style=\\\"margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px\\\"><div><h1 style=\\\"color:#FF6B8A\\\">החיבור לאינסטגרם לא הושלם</h1><p style=\\\"color:#C8C8D4;font-size:17px\\\">__MSG__</p><p><a style=\\\"color:#00E5FF\\\" href=\\\"/webhook/gilos/app\\\">חזרה ל-GILOS</a></p></div></body></html>\".replace('__MSG__', String(e).replace(/[<>&]/g, '')) } }];"
+      },
+      "id": "03c0d321-5b5c-44cd-8c26-e40b15c80bc0",
+      "name": "Build Error Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ff81e541-2b7c-48b8-89ab-127e62d4cf50",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        672
+      ]
     }
-  }
-]
+  ],
+  "connections": {
+    "List Connections": {
+      "main": [
+        [
+          {
+            "node": "route=list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Connection": {
+      "main": [
+        [
+          {
+            "node": "route=set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram Start": {
+      "main": [
+        [
+          {
+            "node": "route=start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram Callback": {
+      "main": [
+        [
+          {
+            "node": "route=callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route=list": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route=set": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route=start": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route=callback": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Get Connections",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Connection",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Auth URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Connections": {
+      "main": [
+        [
+          {
+            "node": "Build List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build List": {
+      "main": [
+        [
+          {
+            "node": "Respond List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Connection": {
+      "main": [
+        [
+          {
+            "node": "Respond Set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Auth URL": {
+      "main": [
+        [
+          {
+            "node": "Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready?": {
+      "main": [
+        [
+          {
+            "node": "Go to Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not Configured",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Callback": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Code → System User Token",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Error Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code → System User Token": {
+      "main": [
+        [
+          {
+            "node": "Get Instagram Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Instagram Accounts": {
+      "main": [
+        [
+          {
+            "node": "Pick Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Account": {
+      "main": [
+        [
+          {
+            "node": "Save Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Instagram": {
+      "main": [
+        [
+          {
+            "node": "Back to App",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Error Page": {
+      "main": [
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {}
+}

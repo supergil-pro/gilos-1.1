@@ -1,239 +1,219 @@
-[
-  {
-    "updatedAt": "2026-12-16T10:25:08.687Z",
-    "createdAt": "2026-12-16T10:24:28.147Z",
-    "id": "lglQ4arDOfcmRGUt",
-    "name": "GILOS 2 – AI Agent כתיבת פוסט",
-    "description": null,
-    "active": true,
-    "isArchived": false,
-    "nodes": [
-      {
-        "id": "0b326ecb-0ff6-4342-94c2-8107343e5453",
-        "name": "Webhook",
-        "type": "n8n-nodes-base.webhook",
-        "typeVersion": 2,
-        "position": [
-          0,
-          0
-        ],
-        "webhookId": "7fc8aeb8-898b-4929-b2af-24426e6e74b1",
-        "parameters": {
-          "httpMethod": "POST",
-          "path": "gilos/ai-post",
-          "responseMode": "responseNode",
-          "options": {
-            "allowedOrigins": "*"
-          }
+{
+  "name": "GILOS 2 – AI Agent כתיבת פוסט",
+  "nodes": [
+    {
+      "id": "0b326ecb-0ff6-4342-94c2-8107343e5453",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7fc8aeb8-898b-4929-b2af-24426e6e74b1",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gilos/ai-post",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
         }
-      },
-      {
-        "id": "a96366dd-7a03-4843-88a5-0525581926f0",
-        "name": "Post Request",
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.4,
-        "position": [
-          220,
-          0
-        ],
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "0ca12b64-b2a4-4b98-b5ea-08c7d533733b",
-                "name": "topic",
-                "value": "={{ $json.body.topic || '' }}",
-                "type": "string"
-              },
-              {
-                "id": "395669b1-d241-445a-aa58-ef20c290b6b1",
-                "name": "platforms",
-                "value": "={{ $json.body.platforms || ['Instagram','TikTok'] }}",
-                "type": "array"
-              },
-              {
-                "id": "43aab36d-8438-440c-baea-8cc0bf16154e",
-                "name": "tone",
-                "value": "={{ $json.body.tone || 'אנרגטי וצעיר' }}",
-                "type": "string"
-              },
-              {
-                "id": "53f2e910-d791-4a93-be20-55ba1b9cc0ff",
-                "name": "language",
-                "value": "={{ $json.body.language || 'עברית' }}",
-                "type": "string"
-              }
-            ]
-          },
-          "options": {}
-        }
-      },
-      {
-        "id": "a4d5f56c-e3ee-4796-88b3-666a07b38091",
-        "name": "AI Agent",
-        "type": "@n8n/n8n-nodes-langchain.agent",
-        "typeVersion": 2.2,
-        "position": [
-          460,
-          0
-        ],
-        "parameters": {
-          "promptType": "define",
-          "text": "=נושא הפוסט: {{ $json.topic }}\nרשתות: {{ $json.platforms.join(', ') }}\nטון: {{ $json.tone }}\nשפה: {{ $json.language }}\n\nכתוב פוסט מותאם לכל אחת מהרשתות ברשימה.",
-          "hasOutputParser": true,
-          "options": {
-            "systemMessage": "אתה סוכן התוכן של GILOS 1.1 – אפליקציה לפרסום לכל הרשתות החברתיות ממקום אחד.\nלכל רשת שקיבלת כתוב כיתוב מותאם לאופי שלה:\n- Instagram: עד 2,200 תווים, אימוג'ים, 5-10 האשטאגים.\n- TikTok: קצר וקליט, הוק בשורה הראשונה, 3-5 האשטאגים.\n- Facebook: קהילתי, שאלה לקהל בסוף.\n- YouTube: כותרת + תיאור קצר.\n- LinkedIn: מקצועי, בלי יותר מ-3 האשטאגים.\n- X: עד 280 תווים.\nלכל רשת הצע גם שעת פרסום מומלצת (שעון ישראל). החזר רק לפי מבנה ה-JSON שהוגדר."
-          }
-        }
-      },
-      {
-        "id": "a2128326-e47c-44dd-be5a-6d4a91c7cb83",
-        "name": "Google Gemini Chat Model",
-        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-        "typeVersion": 1,
-        "position": [
-          380,
-          220
-        ],
-        "parameters": {
-          "modelName": "models/gemini-3.5-flash-lite",
-          "options": {
-            "temperature": 0.8
-          }
+      }
+    },
+    {
+      "id": "a96366dd-7a03-4843-88a5-0525581926f0",
+      "name": "Post Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0ca12b64-b2a4-4b98-b5ea-08c7d533733b",
+              "name": "topic",
+              "value": "={{ $json.body.topic || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "395669b1-d241-445a-aa58-ef20c290b6b1",
+              "name": "platforms",
+              "value": "={{ $json.body.platforms || ['Instagram','TikTok'] }}",
+              "type": "array"
+            },
+            {
+              "id": "43aab36d-8438-440c-baea-8cc0bf16154e",
+              "name": "tone",
+              "value": "={{ $json.body.tone || 'אנרגטי וצעיר' }}",
+              "type": "string"
+            },
+            {
+              "id": "53f2e910-d791-4a93-be20-55ba1b9cc0ff",
+              "name": "language",
+              "value": "={{ $json.body.language || 'עברית' }}",
+              "type": "string"
+            }
+          ]
         },
-        "credentials": {
-          "googlePalmApi": {
-            "id": "4GAC2ZbQCGIairgR",
-            "name": "Google Gemini(PaLM) Api account"
-          }
-        }
-      },
-      {
-        "id": "dbd7c1bf-6309-4288-bd10-d62488c0711b",
-        "name": "Structured Output Parser",
-        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-        "typeVersion": 1.2,
-        "position": [
-          580,
-          220
-        ],
-        "parameters": {
-          "jsonSchemaExample": "{\n  \"posts\": [\n    {\n      \"platform\": \"Instagram\",\n      \"caption\": \"כיתוב הפוסט\",\n      \"hashtags\": [\n        \"#gilos\",\n        \"#music\"\n      ],\n      \"best_time\": \"19:30\"\n    }\n  ]\n}"
-        }
-      },
-      {
-        "id": "454be24b-1ad7-49a5-84a5-a635e3b117fa",
-        "name": "Format Response",
-        "type": "n8n-nodes-base.code",
-        "typeVersion": 2,
-        "position": [
-          800,
-          0
-        ],
-        "parameters": {
-          "jsCode": "const req = $('Post Request').first().json;\nconst out = $input.first().json.output || {};\nreturn [{ json: { ok: true, topic: req.topic, platforms: req.platforms, posts: out.posts || [], generated_at: new Date().toISOString() } }];"
-        }
-      },
-      {
-        "id": "7b7d7f3c-9368-423e-bf48-a42c3954f7a4",
-        "name": "Respond to GILOS",
-        "type": "n8n-nodes-base.respondToWebhook",
-        "typeVersion": 1.1,
-        "position": [
-          1020,
-          0
-        ],
-        "parameters": {
-          "respondWith": "firstIncomingItem",
-          "options": {
-            "responseCode": 200
-          }
-        }
-      }
-    ],
-    "connections": {
-      "Webhook": {
-        "main": [
-          [
-            {
-              "node": "Post Request",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Post Request": {
-        "main": [
-          [
-            {
-              "node": "AI Agent",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "AI Agent": {
-        "main": [
-          [
-            {
-              "node": "Format Response",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Format Response": {
-        "main": [
-          [
-            {
-              "node": "Respond to GILOS",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Google Gemini Chat Model": {
-        "ai_languageModel": [
-          [
-            {
-              "node": "AI Agent",
-              "type": "ai_languageModel",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Structured Output Parser": {
-        "ai_outputParser": [
-          [
-            {
-              "node": "AI Agent",
-              "type": "ai_outputParser",
-              "index": 0
-            }
-          ]
-        ]
+        "options": {}
       }
     },
-    "settings": {
-      "executionOrder": "v1"
+    {
+      "id": "a4d5f56c-e3ee-4796-88b3-666a07b38091",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=נושא הפוסט: {{ $json.topic }}\nרשתות: {{ $json.platforms.join(', ') }}\nטון: {{ $json.tone }}\nשפה: {{ $json.language }}\n\nכתוב פוסט מותאם לכל אחת מהרשתות ברשימה.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "אתה סוכן התוכן של GILOS 1.1 – אפליקציה לפרסום לכל הרשתות החברתיות ממקום אחד.\nלכל רשת שקיבלת כתוב כיתוב מותאם לאופי שלה:\n- Instagram: עד 2,200 תווים, אימוג'ים, 5-10 האשטאגים.\n- TikTok: קצר וקליט, הוק בשורה הראשונה, 3-5 האשטאגים.\n- Facebook: קהילתי, שאלה לקהל בסוף.\n- YouTube: כותרת + תיאור קצר.\n- LinkedIn: מקצועי, בלי יותר מ-3 האשטאגים.\n- X: עד 280 תווים.\nלכל רשת הצע גם שעת פרסום מומלצת (שעון ישראל). החזר רק לפי מבנה ה-JSON שהוגדר."
+        }
+      }
     },
-    "meta": null,
-    "nodeGroups": [],
-    "pinData": null,
-    "versionId": "dfbbf2ed-5535-4944-81ad-b2e63d77c8d7",
-    "activeVersionId": "dfbbf2ed-5535-4944-81ad-b2e63d77c8d7",
-    "versionCounter": 3,
-    "triggerCount": 1,
-    "sourceWorkflowId": null,
-    "tags": [],
-    "versionMetadata": {
-      "name": null,
-      "description": null
+    {
+      "id": "a2128326-e47c-44dd-be5a-6d4a91c7cb83",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        380,
+        220
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.8
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4GAC2ZbQCGIairgR",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "dbd7c1bf-6309-4288-bd10-d62488c0711b",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        580,
+        220
+      ],
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"posts\": [\n    {\n      \"platform\": \"Instagram\",\n      \"caption\": \"כיתוב הפוסט\",\n      \"hashtags\": [\n        \"#gilos\",\n        \"#music\"\n      ],\n      \"best_time\": \"19:30\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "id": "454be24b-1ad7-49a5-84a5-a635e3b117fa",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const req = $('Post Request').first().json;\nconst out = $input.first().json.output || {};\nreturn [{ json: { ok: true, topic: req.topic, platforms: req.platforms, posts: out.posts || [], generated_at: new Date().toISOString() } }];"
+      }
+    },
+    {
+      "id": "7b7d7f3c-9368-423e-bf48-a42c3954f7a4",
+      "name": "Respond to GILOS",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      }
     }
-  }
-]
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Post Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to GILOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
